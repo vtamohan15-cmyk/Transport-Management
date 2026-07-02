@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bookings · Equipment Rental Management</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1C1F22" stroke-width="2.2"><path d="M3 17h2l2-5h7l3 5h4M3 17v-2a2 2 0 012-2h2M14 12V7a1 1 0 00-1-1h-3a1 1 0 00-1 1v5"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
+        </div>
+        <div class="brand-text">
+          <span class="name">Surya</span>
+          <span class="sub">Transport Manager</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="index.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          Dashboard
+        </a>
+
+        <div class="nav-group-label">Fleet</div>
+        <a href="vehicles.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h2l2-5h7l3 5h4M3 17v-2a2 2 0 012-2h2M14 12V7a1 1 0 00-1-1h-3a1 1 0 00-1 1v5"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
+          Vehicles
+        </a>
+        <a href="drivers.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/></svg>
+          Drivers
+        </a>
+
+        <div class="nav-group-label">Business</div>
+        <a href="customers.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          Customers
+        </a>
+        <a href="bookings.html" class="nav-link active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Bookings
+        </a>
+
+        <!-- Sidebar Stats Panel -->
+        <div class="sidebar-stats">
+          <a href="bookings.html?filter=paid" class="sidebar-stat-item" id="sidebarPaidItem">
+            <div class="stat-meta">
+              <span class="stat-dot paid-dot"></span>
+              Paid Amount
+            </div>
+            <div class="stat-value" id="sidebarPaidAmount">₹0</div>
+          </a>
+          <a href="bookings.html?filter=unpaid" class="sidebar-stat-item" id="sidebarUnpaidItem">
+            <div class="stat-meta">
+              <span class="stat-dot unpaid-dot"></span>
+              Unpaid Amount
+            </div>
+            <div class="stat-value" id="sidebarUnpaidAmount">₹0</div>
+          </a>
+        </div>
+
+        <div class="nav-group-label">Finance</div>
+        <a href="income.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          Income
+        </a>
+        <a href="expense.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M15 9.5a2.5 2.5 0 00-2.5-1.5h-1A2.5 2.5 0 009 10.5c0 1.4 1.1 2 2.5s2.5 1.1 2.5 2.5a2.5 2.5 0 01-2.5 2.5h-1A2.5 2.5 0 018 16M12 6v2m0 8v2"/></svg>
+          Expense
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">YardOps v1.0 · Local data</div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18" /></svg>
+          </button>
+          <div>
+            <span class="page-eyebrow">Business</span>
+            <h1>Bookings</h1>
+          </div>
+        </div>
+        <button class="btn btn-amber" id="openAddBooking">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Create Booking
+        </button>
+      </header>
+
+      <main class="content">
+
+        <!-- KPI Grid for Bookings Stats -->
+        <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:22px;">
+          <div class="kpi-card" style="--kpi-accent:var(--amber)" id="kpiCardTotalBookings">
+            <div class="kpi-label">Total Booking Value
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            </div>
+            <div class="kpi-value" id="kpiTotalBookings">₹0</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:var(--green)" id="kpiCardPaidBookings">
+            <div class="kpi-label">Paid Bookings
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+            </div>
+            <div class="kpi-value" id="kpiPaidBookings">₹0</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:var(--rust)" id="kpiCardUnpaidBookings">
+            <div class="kpi-label">Unpaid Bookings
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </div>
+            <div class="kpi-value" id="kpiUnpaidBookings">₹0</div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-card-body">
+
+            <div class="toolbar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
+                <input type="text" id="searchInput" placeholder="Search by customer, vehicle, or location...">
+              </div>
+              <span class="cell-muted" id="resultCount"></span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Customer Name</th>
+                    <th>Mobile Number</th>
+                    <th>Vehicle</th>
+                    <th>Booking Date</th>
+                    <th>Work Location</th>
+                    <th class="num">Rental Amount</th>
+                    <th>Status</th>
+                    <th style="width:130px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="bookingBody"></tbody>
+              </table>
+            </div>
+            <div id="paginationContainer"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================== ADD / EDIT MODAL ===================== -->
+  <div class="modal-overlay" id="bookingModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+      <div class="modal-head">
+        <h3 id="bookingModalTitle">Create Booking</h3>
+        <button type="button" class="modal-close" id="closeBookingModal" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="bookingForm">
+        <div class="modal-body">
+          <input type="hidden" id="bookingId">
+
+          <div class="field" id="fieldCustomer">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
+              <label for="bCustomer" style="margin:0;">Customer Name <span class="req">*</span></label>
+              <a href="customers.html?add=true&returnTo=bookings.html" style="font-size:12.5px; color:var(--amber); font-weight:600; text-decoration:none;" onmouseover="this.style.color='var(--amber-dark)'" onmouseout="this.style.color='var(--amber)'">+ Add New Customer</a>
+            </div>
+            <select id="bCustomer"></select>
+            <div class="field-error">Please select a customer.</div>
+          </div>
+
+          <div class="field" id="fieldVehicle">
+            <label for="bVehicle">Vehicle <span class="req">*</span></label>
+            <select id="bVehicle"></select>
+            <div class="field-hint" id="vehicleHint"></div>
+            <div class="field-error">Please select a vehicle.</div>
+          </div>
+
+          <div class="field" id="fieldDate">
+            <label for="bDate">Booking Date <span class="req">*</span></label>
+            <input type="date" id="bDate">
+            <div class="field-error">Please choose a booking date.</div>
+          </div>
+
+          <div class="field" id="fieldLocation">
+            <label for="bLocation">Work Location <span class="req">*</span></label>
+            <input type="text" id="bLocation" placeholder="e.g. Velachery Site - Phase 2" autocomplete="off">
+            <div class="field-error">Please enter the work location.</div>
+          </div>
+
+          <div class="field" id="fieldAmount">
+            <label for="bAmount">Rental Amount (₹) <span class="req">*</span></label>
+            <input type="number" id="bAmount" placeholder="e.g. 8500" min="0" step="1">
+            <div class="field-error">Please enter a valid rental amount.</div>
+          </div>
+
+          <div class="field" id="fieldStatus">
+            <label for="bStatus">Status</label>
+            <select id="bStatus">
+              <option value="Pending">Pending</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" id="cancelBookingBtn">Cancel</button>
+          <button type="submit" class="btn btn-amber">Save Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="db.js"></script>
+  <script>
+    let editingId = null;
+    let searchTerm = '';
+    let activeFilter = new URLSearchParams(window.location.search).get('filter') || 'all';
+    let currentPage = 1;
+    const pageSize = 10;
+
+    const modal = document.getElementById('bookingModal');
+    const form = document.getElementById('bookingForm');
+    const modalTitle = document.getElementById('bookingModalTitle');
+
+    function populateDropdowns(selectedVehicleId) {
+      const customers = dbList(DB_KEYS.customers);
+      const vehicles = dbList(DB_KEYS.vehicles);
+
+      const customerSelect = document.getElementById('bCustomer');
+      if (customers.length === 0) {
+        customerSelect.innerHTML = `<option value="">No customers yet — click "+ Add New Customer" first</option>`;
+      } else {
+        customerSelect.innerHTML = '<option value="" disabled selected hidden>Select Customer</option>' +
+          customers.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${escapeHtml(c.mobile)})</option>`).join('');
+      }
+
+      const vehicleSelect = document.getElementById('bVehicle');
+      // Show available vehicles, plus the currently-selected one if editing (even if booked)
+      let eligible = vehicles.filter(v => v.status === 'Available' || v.id === selectedVehicleId);
+      if (eligible.length === 0) {
+        vehicleSelect.innerHTML = `<option value="">No available vehicles</option>`;
+      } else {
+        vehicleSelect.innerHTML = '<option value="" disabled selected hidden>Select Vehicle</option>' +
+          eligible.map(v => `<option value="${v.id}">${escapeHtml(v.name)} — ${escapeHtml(v.number)} (${escapeHtml(v.type)})</option>`).join('');
+      }
+      document.getElementById('vehicleHint').textContent = vehicles.filter(v => v.status === 'Available').length === 0
+        ? 'No vehicles are currently available — free one up or add a new vehicle.'
+        : 'Only vehicles marked Available are shown.';
+    }
+
+    function openModal(booking) {
+      editingId = booking ? booking.id : null;
+      modalTitle.textContent = booking ? 'Edit Booking' : 'Create Booking';
+      populateDropdowns(booking ? booking.vehicleId : null);
+
+      document.getElementById('bCustomer').value = booking ? booking.customerId : '';
+      document.getElementById('bVehicle').value = booking ? booking.vehicleId : '';
+      document.getElementById('bDate').value = booking ? booking.date : todayISO();
+
+      const locationInput = document.getElementById('bLocation');
+      const amountInput = document.getElementById('bAmount');
+
+      locationInput.value = booking ? booking.location : '';
+      locationInput.placeholder = booking ? booking.location : 'e.g. Velachery Site - Phase 2';
+
+      amountInput.value = booking ? booking.amount : '';
+      amountInput.placeholder = booking ? booking.amount : 'e.g. 8500';
+
+      let initialStatus = 'Pending';
+      if (booking) {
+        if (booking.status === 'Completed' || booking.status === 'Amount Received') {
+          initialStatus = 'Completed';
+        } else {
+          initialStatus = 'Pending';
+        }
+      }
+      document.getElementById('bStatus').value = initialStatus;
+
+      ['fieldCustomer', 'fieldVehicle', 'fieldDate', 'fieldLocation', 'fieldAmount'].forEach(id => document.getElementById(id).classList.remove('has-error'));
+      modal.classList.add('is-open');
+    }
+
+    function closeModal() {
+      modal.classList.remove('is-open');
+      editingId = null;
+      form.reset();
+    }
+
+    document.getElementById('openAddBooking').addEventListener('click', () => {
+      openModal(null);
+    });
+    document.getElementById('closeBookingModal').addEventListener('click', closeModal);
+    document.getElementById('cancelBookingBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const customerId = document.getElementById('bCustomer').value;
+      const vehicleId = document.getElementById('bVehicle').value;
+      const date = document.getElementById('bDate').value;
+      const location = document.getElementById('bLocation').value.trim();
+      const amount = document.getElementById('bAmount').value;
+      const status = document.getElementById('bStatus').value;
+
+      let hasError = false;
+      const check = (cond, fieldId) => {
+        if (cond) { document.getElementById(fieldId).classList.add('has-error'); hasError = true; }
+        else { document.getElementById(fieldId).classList.remove('has-error'); }
+      };
+      check(!customerId, 'fieldCustomer');
+      check(!vehicleId, 'fieldVehicle');
+      check(!date, 'fieldDate');
+      check(!location, 'fieldLocation');
+      check(amount === '' || Number(amount) < 0, 'fieldAmount');
+      if (hasError) return;
+
+      const previousBooking = editingId ? dbGet(DB_KEYS.bookings, editingId) : null;
+
+      if (editingId) {
+        // free up the previously assigned vehicle if it changed
+        if (previousBooking && previousBooking.vehicleId !== vehicleId) {
+          dbUpdate(DB_KEYS.vehicles, previousBooking.vehicleId, { status: 'Available' });
+        }
+        dbUpdate(DB_KEYS.bookings, editingId, { customerId, vehicleId, date, location, amount: Number(amount), status });
+
+        // Sync matching income record based on status
+        const incomeRecs = dbList(DB_KEYS.income);
+        const matchingIncome = incomeRecs.find(r => r.bookingId === editingId);
+        if (status === 'Completed' || status === 'Amount Received') {
+          if (matchingIncome) {
+            dbUpdate(DB_KEYS.income, matchingIncome.id, { date, customerId, vehicleId, amount: Number(amount) });
+          } else {
+            dbInsert(DB_KEYS.income, { date, customerId, vehicleId, amount: Number(amount), bookingId: editingId });
+          }
+        } else {
+          // If status is Pending, delete matching income record if it exists
+          if (matchingIncome) {
+            dbDelete(DB_KEYS.income, matchingIncome.id);
+          }
+        }
+        showToast('Booking updated successfully');
+      } else {
+        const booking = dbInsert(DB_KEYS.bookings, { customerId, vehicleId, date, location, amount: Number(amount), status });
+        if (status === 'Completed' || status === 'Amount Received') {
+          dbInsert(DB_KEYS.income, { date, customerId, vehicleId, amount: Number(amount), bookingId: booking.id });
+        }
+        showToast('Booking created successfully');
+      }
+
+      // update vehicle status based on booking status
+      if (status === 'Completed' || status === 'Amount Received') {
+        dbUpdate(DB_KEYS.vehicles, vehicleId, { status: 'Available' });
+      } else {
+        dbUpdate(DB_KEYS.vehicles, vehicleId, { status: 'Booked' });
+      }
+
+      closeModal();
+      renderBookings();
+    });
+
+    function deleteBooking(id, label) {
+      confirmAction(`Delete booking for <strong>${escapeHtml(label)}</strong>? The linked vehicle will be marked Available again.`, () => {
+        const booking = dbGet(DB_KEYS.bookings, id);
+        if (booking && booking.status !== 'Amount Received' && booking.status !== 'Completed') {
+          dbUpdate(DB_KEYS.vehicles, booking.vehicleId, { status: 'Available' });
+        }
+        // Remove linked income row if it exists
+        const incomeRecs = dbList(DB_KEYS.income);
+        const matchingIncome = incomeRecs.find(r => r.bookingId === id);
+        if (matchingIncome) {
+          dbDelete(DB_KEYS.income, matchingIncome.id);
+        }
+
+        dbDelete(DB_KEYS.bookings, id);
+        showToast('Booking deleted');
+        renderBookings();
+      });
+    }
+
+    function renderBookings() {
+      let bookings = dbList(DB_KEYS.bookings);
+
+      // Calculate overall booking KPIs
+      let totalAmount = 0;
+      let paidAmount = 0;
+      let unpaidAmount = 0;
+      bookings.forEach(b => {
+        let status = b.status || 'Pending';
+        if (status === 'Active') status = 'Pending';
+        if (status === 'Amount Received') status = 'Completed';
+
+        const amt = Number(b.amount || 0);
+        totalAmount += amt;
+        if (status === 'Completed') {
+          paidAmount += amt;
+        } else {
+          unpaidAmount += amt;
+        }
+      });
+
+      const totalEl = document.getElementById('kpiTotalBookings');
+      const paidEl = document.getElementById('kpiPaidBookings');
+      const unpaidEl = document.getElementById('kpiUnpaidBookings');
+      if (totalEl) totalEl.textContent = formatINR(totalAmount);
+      if (paidEl) paidEl.textContent = formatINR(paidAmount);
+      if (unpaidEl) unpaidEl.textContent = formatINR(unpaidAmount);
+
+      // join name properties
+      bookings.forEach(b => {
+        b.customerName = getCustomerName(b.customerId);
+        b.customerMobile = getCustomerMobile(b.customerId);
+        b.vehicleName = getVehicleName(b.vehicleId);
+      });
+
+      // search
+      if (searchTerm) {
+        const t = searchTerm.toLowerCase();
+        bookings = bookings.filter(b =>
+          b.customerName.toLowerCase().includes(t) ||
+          (b.customerMobile || '').includes(t) ||
+          b.vehicleName.toLowerCase().includes(t) ||
+          b.location.toLowerCase().includes(t)
+        );
+      }
+
+      // filter
+      if (activeFilter === 'paid') {
+        bookings = bookings.filter(b => b.status === 'Completed' || b.status === 'Amount Received');
+      } else if (activeFilter === 'unpaid') {
+        bookings = bookings.filter(b => b.status !== 'Completed' && b.status !== 'Amount Received');
+      }
+
+      // Pagination
+      const totalCount = bookings.length;
+      document.getElementById('resultCount').textContent = `${totalCount} booking${totalCount === 1 ? '' : 's'}`;
+
+      const totalPages = Math.ceil(totalCount / pageSize);
+      if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+
+      const startIndex = (currentPage - 1) * pageSize;
+      const paged = bookings.slice(startIndex, startIndex + pageSize);
+
+      const tbody = document.getElementById('bookingBody');
+      if (totalCount === 0) {
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="8">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <div class="empty-title">${searchTerm ? 'No bookings match your search' : 'No bookings yet'}</div>
+          <div>${searchTerm ? 'Try search properties like customer name, mobile, vehicle, or site location.' : 'Create your first rental booking to start tracking equipment leases.'}</div>
+        </div>
+      </td></tr>`;
+        document.getElementById('paginationContainer').innerHTML = '';
+        return;
+      }
+
+      tbody.innerHTML = paged.map(b => {
+        const isPaid = b.status === 'Completed' || b.status === 'Amount Received';
+        const statusBadge = isPaid
+          ? `<span class="status-flag is-available">Completed</span>`
+          : `<span class="status-flag is-booked">Pending</span>`;
+
+        let actionCellContent = `
+        <div class="row-actions">
+      `;
+        if (!isPaid) {
+          actionCellContent += `
+          <button class="btn-icon" title="Mark Completed" style="color:var(--green)" onclick='completeBookingRow("${b.id}")'>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+          </button>
+        `;
+        }
+        actionCellContent += `
+          <button class="btn-icon" title="Edit" onclick='editBookingRow("${b.id}")'>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon" title="Delete" style="color:var(--rust)" onclick='deleteBookingRow("${b.id}")'>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M3 6h18M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4a1 1 0 011-1h2a1 1 0 011 1v2"/></svg>
+          </button>
+        </div>
+      `;
+
+        return `
+      <tr>
+        <td class="cell-strong">${escapeHtml(b.customerName)}</td>
+        <td class="cell-muted">${escapeHtml(b.customerMobile || '—')}</td>
+        <td>${escapeHtml(b.vehicleName)}</td>
+        <td>${formatDate(b.date)}</td>
+        <td>${escapeHtml(b.location)}</td>
+        <td class="num cell-strong">${formatINR(b.amount)}</td>
+        <td>${statusBadge}</td>
+        <td>${actionCellContent}</td>
+      </tr>
+    `;
+      }).join('');
+
+      // Render Pagination Buttons
+      let pagHtml = '';
+      if (totalPages > 1) {
+        pagHtml += `<div class="pagination">`;
+        pagHtml += `<button class="btn-pag" ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">Prev</button>`;
+        for (let i = 1; i <= totalPages; i++) {
+          pagHtml += `<button class="btn-pag ${currentPage === i ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+        }
+        pagHtml += `<button class="btn-pag" ${currentPage === totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">Next</button>`;
+        pagHtml += `</div>`;
+      }
+      document.getElementById('paginationContainer').innerHTML = pagHtml;
+
+      // Update active sidebar filter styling
+      updateSidebarTotals();
+    }
+
+    function editBookingRow(id) {
+      const b = dbGet(DB_KEYS.bookings, id);
+      if (b) openModal(b);
+    }
+    function deleteBookingRow(id) {
+      const b = dbGet(DB_KEYS.bookings, id);
+      if (b) deleteBooking(id, getCustomerName(b.customerId) + ' / ' + getVehicleName(b.vehicleId));
+    }
+    function completeBookingRow(id) {
+      const b = dbGet(DB_KEYS.bookings, id);
+      if (!b) return;
+      confirmAction(`Mark booking for <strong>${escapeHtml(getCustomerName(b.customerId))}</strong> as Completed? This will release the vehicle <strong>${escapeHtml(getVehicleName(b.vehicleId))}</strong> and record the income.`, () => {
+        dbUpdate(DB_KEYS.bookings, id, { status: 'Completed' });
+        dbUpdate(DB_KEYS.vehicles, b.vehicleId, { status: 'Available' });
+
+        // Add to income database
+        const incomeRecs = dbList(DB_KEYS.income);
+        const matchingIncome = incomeRecs.find(r => r.bookingId === id);
+        if (!matchingIncome) {
+          dbInsert(DB_KEYS.income, { date: b.date, customerId: b.customerId, vehicleId: b.vehicleId, amount: Number(b.amount), bookingId: id });
+        }
+
+        showToast('Booking completed and amount received');
+        renderBookings();
+      }, 'Completed', 'var(--green)');
+    }
+
+    function goToPage(page) {
+      currentPage = page;
+      renderBookings();
+    }
+
+    function clearActiveFilter() {
+      activeFilter = 'all';
+      currentPage = 1;
+      const url = new URL(window.location);
+      url.searchParams.delete('filter');
+      window.history.pushState({}, '', url);
+      renderBookings();
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchTerm = e.target.value.trim();
+      currentPage = 1;
+      renderBookings();
+    });
+
+    renderBookings();
+
+    // Auto-open create booking modal if returned from customer addition
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const newCustId = params.get('newCustomerId');
+      if (newCustId) {
+        openModal(null);
+        const customerSelect = document.getElementById('bCustomer');
+        if (customerSelect) {
+          customerSelect.value = newCustId;
+        }
+        // Clean URL parameters from history
+        const url = new URL(window.location);
+        url.searchParams.delete('newCustomerId');
+        window.history.replaceState({}, '', url);
+      }
+    });
+  </script>
+</body>
+</html>

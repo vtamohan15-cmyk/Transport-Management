@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customers · Equipment Rental Management</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1C1F22" stroke-width="2.2"><path d="M3 17h2l2-5h7l3 5h4M3 17v-2a2 2 0 012-2h2M14 12V7a1 1 0 00-1-1h-3a1 1 0 00-1 1v5"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
+      </div>
+      <div class="brand-text">
+        <span class="name">Surya</span>
+        <span class="sub">Transport Manager</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="index.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        Dashboard
+      </a>
+
+      <div class="nav-group-label">Fleet</div>
+      <a href="vehicles.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h2l2-5h7l3 5h4M3 17v-2a2 2 0 012-2h2M14 12V7a1 1 0 00-1-1h-3a1 1 0 00-1 1v5"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
+        Vehicles
+      </a>
+      <a href="drivers.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/></svg>
+        Drivers
+      </a>
+
+      <div class="nav-group-label">Business</div>
+      <a href="customers.html" class="nav-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        Customers
+      </a>
+      <a href="bookings.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Bookings
+      </a>
+
+      <!-- Sidebar Stats Panel -->
+      <div class="sidebar-stats">
+        <a href="bookings.html?filter=paid" class="sidebar-stat-item" id="sidebarPaidItem">
+          <div class="stat-meta">
+            <span class="stat-dot paid-dot"></span>
+            Paid Amount
+          </div>
+          <div class="stat-value" id="sidebarPaidAmount">₹0</div>
+        </a>
+        <a href="bookings.html?filter=unpaid" class="sidebar-stat-item" id="sidebarUnpaidItem">
+          <div class="stat-meta">
+            <span class="stat-dot unpaid-dot"></span>
+            Unpaid Amount
+          </div>
+          <div class="stat-value" id="sidebarUnpaidAmount">₹0</div>
+        </a>
+      </div>
+
+      <div class="nav-group-label">Finance</div>
+      <a href="income.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Income
+      </a>
+      <a href="expense.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M15 9.5a2.5 2.5 0 00-2.5-1.5h-1A2.5 2.5 0 009 10.5c0 1.4 1.1 2 2.5 2.5s2.5 1.1 2.5 2.5a2.5 2.5 0 01-2.5 2.5h-1A2.5 2.5 0 018 16M12 6v2m0 8v2"/></svg>
+        Expense
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">YardOps v1.0 · Local data</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <div>
+          <span class="page-eyebrow">Business</span>
+          <h1>Customers</h1>
+        </div>
+      </div>
+      <button class="btn btn-amber" id="openAddCustomer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Add Customer
+      </button>
+    </header>
+
+    <main class="content">
+      <div class="section-card">
+        <div class="section-card-body">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" id="searchInput" placeholder="Search by name or mobile number...">
+            </div>
+            <span class="cell-muted" id="resultCount"></span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer Name</th>
+                  <th>Mobile Number</th>
+                  <th>Address</th>
+                  <th style="width:90px;"></th>
+                </tr>
+              </thead>
+              <tbody id="customerBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ===================== ADD / EDIT MODAL ===================== -->
+<div class="modal-overlay" id="customerModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle">
+    <div class="modal-head">
+      <h3 id="customerModalTitle">Add Customer</h3>
+      <button type="button" class="modal-close" id="closeCustomerModal" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="customerForm">
+      <div class="modal-body">
+        <input type="hidden" id="customerId">
+
+        <div class="field" id="fieldName">
+          <label for="cName">Customer Name <span class="req">*</span></label>
+          <input type="text" id="cName" placeholder="e.g. Murugan Constructions" autocomplete="off">
+          <div class="field-error">Please enter the customer name.</div>
+        </div>
+
+        <div class="field" id="fieldMobile">
+          <label for="cMobile">Mobile Number <span class="req">*</span></label>
+          <input type="tel" id="cMobile" placeholder="e.g. 9876543210" autocomplete="off" maxlength="10">
+          <div class="field-error">Please enter a valid 10-digit mobile number.</div>
+        </div>
+
+        <div class="field" id="fieldAddress">
+          <label for="cAddress">Address</label>
+          <textarea id="cAddress" rows="3" placeholder="e.g. Velachery, Chennai" autocomplete="off"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="cancelCustomerBtn">Cancel</button>
+        <button type="submit" class="btn btn-amber">Save Customer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="db.js"></script>
+<script>
+let editingId = null;
+let searchTerm = '';
+
+const modal      = document.getElementById('customerModal');
+const form       = document.getElementById('customerForm');
+const modalTitle = document.getElementById('customerModalTitle');
+
+function openModal(customer){
+  editingId = customer ? customer.id : null;
+  modalTitle.textContent = customer ? 'Edit Customer' : 'Add Customer';
+
+  const nameInput = document.getElementById('cName');
+  const mobileInput = document.getElementById('cMobile');
+  const addressInput = document.getElementById('cAddress');
+
+  nameInput.value = customer ? customer.name : '';
+  nameInput.placeholder = customer ? customer.name : 'e.g. Murugan Constructions';
+
+  mobileInput.value = customer ? customer.mobile : '';
+  mobileInput.placeholder = customer ? customer.mobile : 'e.g. 9876543210';
+
+  addressInput.value = customer ? customer.address : '';
+  addressInput.placeholder = customer ? (customer.address || 'e.g. Velachery, Chennai') : 'e.g. Velachery, Chennai';
+
+  ['fieldName','fieldMobile'].forEach(id => document.getElementById(id).classList.remove('has-error'));
+  modal.classList.add('is-open');
+  nameInput.focus();
+}
+
+function closeModal(){
+  modal.classList.remove('is-open');
+  editingId = null;
+  form.reset();
+}
+
+document.getElementById('openAddCustomer').addEventListener('click', () => openModal(null));
+document.getElementById('closeCustomerModal').addEventListener('click', closeModal);
+document.getElementById('cancelCustomerBtn').addEventListener('click', closeModal);
+modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+
+document.getElementById('cMobile').addEventListener('input', (e) => {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+});
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = document.getElementById('cName').value.trim();
+  const mobile = document.getElementById('cMobile').value.trim();
+  const address = document.getElementById('cAddress').value.trim();
+
+  let hasError = false;
+  if(!name){ document.getElementById('fieldName').classList.add('has-error'); hasError = true; }
+  else{ document.getElementById('fieldName').classList.remove('has-error'); }
+  if(!mobile || mobile.length !== 10){ document.getElementById('fieldMobile').classList.add('has-error'); hasError = true; }
+  else{ document.getElementById('fieldMobile').classList.remove('has-error'); }
+  if(hasError) return;
+
+  if(editingId){
+    dbUpdate(DB_KEYS.customers, editingId, { name, mobile, address });
+    showToast('Customer updated successfully');
+    closeModal();
+    renderCustomers();
+  }else{
+    const newCust = dbInsert(DB_KEYS.customers, { name, mobile, address });
+    showToast('Customer added successfully');
+    closeModal();
+    renderCustomers();
+
+    const params = new URLSearchParams(window.location.search);
+    const returnTo = params.get('returnTo');
+    if (returnTo) {
+      window.location.href = `${returnTo}${returnTo.includes('?') ? '&' : '?'}newCustomerId=${newCust.id}`;
+    }
+  }
+});
+
+function deleteCustomer(id, name){
+  confirmAction(`Delete customer <strong>${escapeHtml(name)}</strong>? This cannot be undone.`, () => {
+    dbDelete(DB_KEYS.customers, id);
+    showToast('Customer deleted');
+    renderCustomers();
+  });
+}
+
+function renderCustomers(){
+  let customers = dbList(DB_KEYS.customers);
+  if(searchTerm){
+    const t = searchTerm.toLowerCase();
+    customers = customers.filter(c =>
+      c.name.toLowerCase().includes(t) ||
+      (c.mobile || '').includes(t)
+    );
+  }
+
+  document.getElementById('resultCount').textContent = `${customers.length} customer${customers.length === 1 ? '' : 's'}`;
+
+  const tbody = document.getElementById('customerBody');
+  if(customers.length === 0){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="4">
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <div class="empty-title">${searchTerm ? 'No customers match your search' : 'No customers yet'}</div>
+        <div>${searchTerm ? 'Try a different name or number.' : 'Add your first customer to start booking.'}</div>
+      </div>
+    </td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = customers.map(c => `
+    <tr>
+      <td class="cell-strong">${escapeHtml(c.name)}</td>
+      <td>${escapeHtml(c.mobile)}</td>
+      <td class="cell-muted">${escapeHtml(c.address) || '—'}</td>
+      <td>
+        <div class="row-actions">
+          <button class="btn-icon" title="Edit" onclick='editCustomerRow("${c.id}")'>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon" title="Delete" style="color:var(--rust)" onclick='deleteCustomerRow("${c.id}")'>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M3 6h18M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4a1 1 0 011-1h2a1 1 0 011 1v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function editCustomerRow(id){
+  const c = dbGet(DB_KEYS.customers, id);
+  if(c) openModal(c);
+}
+function deleteCustomerRow(id){
+  const c = dbGet(DB_KEYS.customers, id);
+  if(c) deleteCustomer(id, c.name);
+}
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  searchTerm = e.target.value.trim();
+  renderCustomers();
+});
+
+renderCustomers();
+
+// Auto-open modal if requested via URL params
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('add') === 'true') {
+    openModal(null);
+  }
+});
+</script>
+</body>
+</html>

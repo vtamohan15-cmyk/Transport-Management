@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard · Equipment Rental Management</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1C1F22" stroke-width="2.2"><path d="M3 17h2l2-5h7l3 5h4M3 17v-2a2 2 0 012-2h2M14 12V7a1 1 0 00-1-1h-3a1 1 0 00-1 1v5"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
+      </div>
+      <div class="brand-text">
+        <span class="name">Surya</span>
+        <span class="sub">Transport Manager</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="index.html" class="nav-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        Dashboard
+      </a>
+
+      <div class="nav-group-label">Fleet</div>
+      <a href="vehicles.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h2l2-5h7l3 5h4M3 17v-2a2 2 0 012-2h2M14 12V7a1 1 0 00-1-1h-3a1 1 0 00-1 1v5"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
+        Vehicles
+      </a>
+      <a href="drivers.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/></svg>
+        Drivers
+      </a>
+
+      <div class="nav-group-label">Business</div>
+      <a href="customers.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        Customers
+      </a>
+      <a href="bookings.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Bookings
+      </a>
+
+      <!-- Sidebar Stats Panel -->
+      <div class="sidebar-stats">
+        <a href="bookings.html?filter=paid" class="sidebar-stat-item" id="sidebarPaidItem">
+          <div class="stat-meta">
+            <span class="stat-dot paid-dot"></span>
+            Paid Amount
+          </div>
+          <div class="stat-value" id="sidebarPaidAmount">₹0</div>
+        </a>
+        <a href="bookings.html?filter=unpaid" class="sidebar-stat-item" id="sidebarUnpaidItem">
+          <div class="stat-meta">
+            <span class="stat-dot unpaid-dot"></span>
+            Unpaid Amount
+          </div>
+          <div class="stat-value" id="sidebarUnpaidAmount">₹0</div>
+        </a>
+      </div>
+
+      <div class="nav-group-label">Finance</div>
+      <a href="income.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Income
+      </a>
+      <a href="expense.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M15 9.5a2.5 2.5 0 00-2.5-1.5h-1A2.5 2.5 0 009 10.5c0 1.4 1.1 2 2.5 2.5s2.5 1.1 2.5 2.5a2.5 2.5 0 01-2.5 2.5h-1A2.5 2.5 0 018 16M12 6v2m0 8v2"/></svg>
+        Expense
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">YardOps v1.0 · Local data</div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <div>
+          <span class="page-eyebrow">Overview</span>
+          <h1>Dashboard</h1>
+        </div>
+      </div>
+      <button class="btn btn-amber" onclick="location.href='bookings.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        New Booking
+      </button>
+    </header>
+
+    <main class="content">
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="two-col">
+        <!-- Left: Performance Chart -->
+        <div class="section-card">
+          <div class="section-card-head">
+            <h2>Weekly Performance</h2>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-dot income-dot"></span>Income</span>
+              <span class="legend-item"><span class="legend-dot expense-dot"></span>Expense</span>
+            </div>
+          </div>
+          <div class="section-card-body" style="position: relative;">
+            <div id="chartContainer" class="chart-container"></div>
+            <div id="chartTooltip" class="chart-tooltip" style="opacity: 0;"></div>
+          </div>
+        </div>
+
+        <!-- Right: Operations Gauge & Actions -->
+        <div class="section-card">
+          <div class="section-card-head">
+            <h2>Yard Operations</h2>
+          </div>
+          <div class="section-card-body">
+            <!-- Utilization Gauge -->
+            <div class="utilization-gauge-wrap">
+              <div class="gauge-svg-container">
+                <svg viewBox="0 0 120 120" width="120" height="120">
+                  <defs>
+                    <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="var(--amber)" />
+                      <stop offset="100%" stop-color="var(--amber-dark)" />
+                    </linearGradient>
+                  </defs>
+                  <!-- Background Track -->
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="10" />
+                  <!-- Foreground Ring -->
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="url(#gaugeGradient)" stroke-width="10" 
+                          stroke-dasharray="314.16" stroke-dashoffset="314.16" stroke-linecap="round"
+                          transform="rotate(-90 60 60)" id="utilizationRing" style="transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1);" />
+                </svg>
+                <div class="gauge-center-text">
+                  <span class="percent-val" id="utilizationPercent">0%</span>
+                  <span class="percent-label">Fleet Occupied</span>
+                </div>
+              </div>
+              <div class="gauge-stats">
+                <div class="gauge-stat-item">
+                  <span class="num" id="gaugeBookedCount">0</span>
+                  <span class="label">Booked</span>
+                </div>
+                <div class="gauge-divider"></div>
+                <div class="gauge-stat-item">
+                  <span class="num" id="gaugeTotalCount">0</span>
+                  <span class="label">Total Fleet</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Actions Hub -->
+            <h3 class="subsection-title">Quick Actions</h3>
+            <div class="quick-actions-grid">
+              <a href="bookings.html" class="quick-action-btn">
+                <div class="action-icon" style="background: var(--amber-tint); color: var(--amber-dark);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                </div>
+                <span>Create Booking</span>
+              </a>
+              <a href="vehicles.html" class="quick-action-btn">
+                <div class="action-icon" style="background: var(--green-tint); color: var(--green);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h2l2-5h7l3 5h4M3 17v-2a2 2 0 012-2h2M14 12V7a1 1 0 00-1-1h-3a1 1 0 00-1 1v5"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
+                </div>
+                <span>Add Vehicle</span>
+              </a>
+              <a href="customers.html" class="quick-action-btn">
+                <div class="action-icon" style="background: #EAF2F8; color: #2980B9;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                </div>
+                <span>Add Customer</span>
+              </a>
+              <a href="income.html" class="quick-action-btn">
+                <div class="action-icon" style="background: var(--rust-tint); color: var(--rust);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                </div>
+                <span>Record Finance</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="db.js"></script>
+<script>
+function showChartTooltip(e) {
+  const tooltip = document.getElementById('chartTooltip');
+  const rect = e.target.getBoundingClientRect();
+  const containerRect = document.getElementById('chartContainer').getBoundingClientRect();
+  
+  const val = e.target.getAttribute('data-val');
+  const date = e.target.getAttribute('data-date');
+  const type = e.target.getAttribute('data-type');
+  
+  tooltip.innerHTML = `<span style="color:var(--slate-soft); font-size:10px; display:block;">${date}</span>
+                       <span style="color:${type === 'Income' ? 'var(--green)' : 'var(--rust)'}">${type}: ${val}</span>`;
+  
+  tooltip.style.left = (rect.left - containerRect.left + rect.width / 2) + 'px';
+  tooltip.style.top = (rect.top - containerRect.top) + 'px';
+  tooltip.style.opacity = '1';
+  tooltip.style.transform = 'translate(-50%, -100%)';
+}
+
+function hideChartTooltip() {
+  const tooltip = document.getElementById('chartTooltip');
+  tooltip.style.opacity = '0';
+}
+
+function formatINRCompact(val) {
+  if (val >= 100000) return '₹' + (val / 100000).toFixed(1) + 'L';
+  if (val >= 1000) return '₹' + (val / 1000).toFixed(0) + 'k';
+  return '₹' + val;
+}
+
+function renderDashboard(){
+  const vehicles  = dbList(DB_KEYS.vehicles);
+  const bookings  = dbList(DB_KEYS.bookings);
+  const income    = dbList(DB_KEYS.income);
+  const expenses  = dbList(DB_KEYS.expenses);
+
+  const today = todayISO();
+  const totalVehicles = vehicles.length;
+  const availableVehicles = vehicles.filter(v => v.status === 'Available').length;
+  const bookedVehicles = vehicles.filter(v => v.status === 'Booked').length;
+  const todaysIncome = income.filter(r => r.date === today).reduce((sum, r) => sum + Number(r.amount || 0), 0);
+  const totalExpenses = expenses.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+
+  const kpis = [
+    { label: 'Total Vehicles', value: totalVehicles, unit: '', accent: 'var(--amber)', icon: 'M3 17h2l2-5h7l3 5h4M3 17v-2a2 2 0 012-2h2M14 12V7a1 1 0 00-1-1h-3a1 1 0 00-1 1v5', link: 'vehicles.html' },
+    { label: 'Available Vehicles', value: availableVehicles, unit: '', accent: 'var(--green)', icon: 'M20 6L9 17l-5-5', link: 'vehicles.html' },
+    { label: 'Booked Vehicles', value: bookedVehicles, unit: '', accent: 'var(--rust)', icon: 'M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41', link: 'vehicles.html' },
+    { label: "Today's Income", value: formatINR(todaysIncome), unit: '', accent: 'var(--green)', icon: 'M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6', link: 'income.html' },
+    { label: 'Total Expenses', value: formatINR(totalExpenses), unit: '', accent: 'var(--rust)', icon: 'M12 6v6l4 2', link: 'expense.html' }
+  ];
+
+  document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
+    <a href="${k.link}" class="kpi-card" style="--kpi-accent:${k.accent}">
+      <div class="kpi-label">
+        ${escapeHtml(k.label)}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="${k.icon}"/></svg>
+      </div>
+      <div class="kpi-value">${k.value}</div>
+    </a>
+  `).join('');
+
+  // 1. Calculate Last 7 Days Performance Data
+  const last7Days = [];
+  const dateLabels = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().slice(0, 10);
+    last7Days.push(dateStr);
+    
+    // Format label: "DD MMM"
+    const label = d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+    dateLabels.push(label);
+  }
+
+  const dailyIncome = last7Days.map(date => {
+    return income.filter(r => r.date === date).reduce((sum, r) => sum + Number(r.amount || 0), 0);
+  });
+
+  const dailyExpenses = last7Days.map(date => {
+    return expenses.filter(r => r.date === date).reduce((sum, r) => sum + Number(r.amount || 0), 0);
+  });
+
+  const maxVal = Math.max(...dailyIncome, ...dailyExpenses, 1000);
+
+  // Generate gridlines and Y-axis labels
+  const gridDivisions = 4;
+  let yAxisLabelsHtml = '';
+  let gridLinesHtml = '';
+  for (let i = 0; i <= gridDivisions; i++) {
+    const val = (maxVal / gridDivisions) * i;
+    const y = 180 - (i / gridDivisions) * 160;
+    gridLinesHtml += `<line x1="40" y1="${y}" x2="480" y2="${y}" class="chart-grid-line" />`;
+    yAxisLabelsHtml += `<text x="32" y="${y + 3}" text-anchor="end" class="chart-axis-text">${formatINRCompact(val)}</text>`;
+  }
+
+  // Generate paths and circles
+  const dx = 440 / 6;
+  const incomePoints = dailyIncome.map((val, idx) => ({ x: 40 + idx * dx, y: 180 - (val / maxVal) * 160, val, date: dateLabels[idx] }));
+  const expensePoints = dailyExpenses.map((val, idx) => ({ x: 40 + idx * dx, y: 180 - (val / maxVal) * 160, val, date: dateLabels[idx] }));
+
+  const incomePathD = 'M ' + incomePoints.map(p => `${p.x} ${p.y}`).join(' L ');
+  const expensePathD = 'M ' + expensePoints.map(p => `${p.x} ${p.y}`).join(' L ');
+
+  const incomeAreaD = `${incomePathD} L ${incomePoints[incomePoints.length - 1].x} 180 L ${incomePoints[0].x} 180 Z`;
+  const expenseAreaD = `${expensePathD} L ${expensePoints[expensePoints.length - 1].x} 180 L ${expensePoints[0].x} 180 Z`;
+
+  let xAxisLabelsHtml = dateLabels.map((lbl, idx) => {
+    const x = 40 + idx * dx;
+    return `<text x="${x}" y="195" text-anchor="middle" class="chart-axis-text">${lbl}</text>`;
+  }).join('');
+
+  let dotsHtml = '';
+  incomePoints.forEach(p => {
+    dotsHtml += `<circle cx="${p.x}" cy="${p.y}" class="chart-dot income" 
+       data-val="${formatINR(p.val)}" data-date="${p.date}" data-type="Income"
+       onmouseover="showChartTooltip(event)" onmouseout="hideChartTooltip()" />`;
+  });
+  expensePoints.forEach(p => {
+    dotsHtml += `<circle cx="${p.x}" cy="${p.y}" class="chart-dot expense" 
+       data-val="${formatINR(p.val)}" data-date="${p.date}" data-type="Expense"
+       onmouseover="showChartTooltip(event)" onmouseout="hideChartTooltip()" />`;
+  });
+
+  const svgHtml = `
+    <svg viewBox="0 0 500 210" width="100%" height="100%">
+      ${gridLinesHtml}
+      <line x1="40" y1="20" x2="40" y2="180" class="chart-axis-line" />
+      <line x1="40" y1="180" x2="480" y2="180" class="chart-axis-line" />
+      <path d="${incomeAreaD}" class="chart-area income" />
+      <path d="${expenseAreaD}" class="chart-area expense" />
+      <path d="${incomePathD}" class="chart-line income" />
+      <path d="${expensePathD}" class="chart-line expense" />
+      ${dotsHtml}
+      ${yAxisLabelsHtml}
+      ${xAxisLabelsHtml}
+    </svg>
+  `;
+  document.getElementById('chartContainer').innerHTML = svgHtml;
+
+  // 2. Update circular gauge and totals
+  const pct = totalVehicles > 0 ? Math.round((bookedVehicles / totalVehicles) * 100) : 0;
+  const offset = 314.16 - (pct / 100) * 314.16;
+  
+  document.getElementById('utilizationPercent').textContent = pct + '%';
+  document.getElementById('utilizationRing').style.strokeDashoffset = offset;
+  document.getElementById('gaugeBookedCount').textContent = bookedVehicles;
+  document.getElementById('gaugeTotalCount').textContent = totalVehicles;
+}
+
+renderDashboard();
+</script>
+</body>
+</html>

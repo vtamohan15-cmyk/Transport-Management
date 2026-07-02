@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Income · Equipment Rental Management</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1C1F22" stroke-width="2.2"><path d="M3 17h2l2-5h7l3 5h4M3 17v-2a2 2 0 012-2h2M14 12V7a1 1 0 00-1-1h-3a1 1 0 00-1 1v5"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
+      </div>
+      <div class="brand-text">
+        <span class="name">Surya</span>
+        <span class="sub">Transport Manager</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="index.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        Dashboard
+      </a>
+
+      <div class="nav-group-label">Fleet</div>
+      <a href="vehicles.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h2l2-5h7l3 5h4M3 17v-2a2 2 0 012-2h2M14 12V7a1 1 0 00-1-1h-3a1 1 0 00-1 1v5"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
+        Vehicles
+      </a>
+      <a href="drivers.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/></svg>
+        Drivers
+      </a>
+
+      <div class="nav-group-label">Business</div>
+      <a href="customers.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        Customers
+      </a>
+      <a href="bookings.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Bookings
+      </a>
+
+      <!-- Sidebar Stats Panel -->
+      <div class="sidebar-stats">
+        <a href="bookings.html?filter=paid" class="sidebar-stat-item" id="sidebarPaidItem">
+          <div class="stat-meta">
+            <span class="stat-dot paid-dot"></span>
+            Paid Amount
+          </div>
+          <div class="stat-value" id="sidebarPaidAmount">₹0</div>
+        </a>
+        <a href="bookings.html?filter=unpaid" class="sidebar-stat-item" id="sidebarUnpaidItem">
+          <div class="stat-meta">
+            <span class="stat-dot unpaid-dot"></span>
+            Unpaid Amount
+          </div>
+          <div class="stat-value" id="sidebarUnpaidAmount">₹0</div>
+        </a>
+      </div>
+
+      <div class="nav-group-label">Finance</div>
+      <a href="income.html" class="nav-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Income
+      </a>
+      <a href="expense.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M15 9.5a2.5 2.5 0 00-2.5-1.5h-1A2.5 2.5 0 009 10.5c0 1.4 1.1 2 2.5s2.5 1.1 2.5 2.5a2.5 2.5 0 01-2.5 2.5h-1A2.5 2.5 0 018 16M12 6v2m0 8v2"/></svg>
+        Expense
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">YardOps v1.0 · Local data</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <div>
+          <span class="page-eyebrow">Finance</span>
+          <h1>Income</h1>
+        </div>
+      </div>
+      <button class="btn btn-amber" id="openAddIncome">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Add Income
+      </button>
+    </header>
+
+    <main class="content">
+
+      <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:22px;">
+        <div class="kpi-card" style="--kpi-accent:var(--green)" id="kpiCardToday">
+          <div class="kpi-label">Today's Income
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          </div>
+          <div class="kpi-value" id="kpiToday">₹0</div>
+        </div>
+        <div class="kpi-card" style="--kpi-accent:var(--amber)" id="kpiCardMonth">
+          <div class="kpi-label" style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+            <span>Month</span>
+            <select id="monthSelector" style="background:transparent; border:none; padding:0; font-weight:600; color:inherit; font-size:inherit; font-family:inherit; cursor:pointer; outline:none; text-align:right;"></select>
+          </div>
+          <div class="kpi-value" id="kpiMonth">₹0</div>
+        </div>
+        <div class="kpi-card" style="--kpi-accent:var(--slate)" id="kpiCardTotal">
+          <div class="kpi-label">Total Income
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          </div>
+          <div class="kpi-value" id="kpiTotal">₹0</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-head">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <h2>Income History</h2>
+            <span id="activeFilterBadge" style="display:none;"></span>
+          </div>
+          <div class="pills" style="margin:0;">
+            <button class="pill active" onclick="setFilter('all')" id="btnFilterAll">All Time</button>
+            <button class="pill" onclick="setFilter('today')" id="btnFilterToday">Today</button>
+            <button class="pill" onclick="setFilter('month')" id="btnFilterMonth">This Month</button>
+          </div>
+        </div>
+        <div class="section-card-body">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" id="searchInput" placeholder="Search by customer or vehicle...">
+            </div>
+            <span class="cell-muted" id="resultCount"></span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Customer Name</th>
+                  <th>Vehicle</th>
+                  <th class="num">Amount</th>
+                  <th style="width:50px;"></th>
+                </tr>
+              </thead>
+              <tbody id="incomeBody"></tbody>
+            </table>
+          </div>
+          <div id="paginationContainer"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ===================== ADD MODAL ===================== -->
+<div class="modal-overlay" id="incomeModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="incomeModalTitle">
+    <div class="modal-head">
+      <h3 id="incomeModalTitle">Add Income</h3>
+      <button type="button" class="modal-close" id="closeIncomeModal" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="incomeForm">
+      <div class="modal-body">
+        <div class="field" id="fieldDate">
+          <label for="iDate">Date <span class="req">*</span></label>
+          <input type="date" id="iDate">
+          <div class="field-error">Please choose a date.</div>
+        </div>
+
+        <div class="field" id="fieldCustomer">
+          <label for="iCustomer">Customer Name <span class="req">*</span></label>
+          <select id="iCustomer"></select>
+          <div class="field-error">Please select a customer.</div>
+        </div>
+
+        <div class="field" id="fieldVehicle">
+          <label for="iVehicle">Vehicle <span class="req">*</span></label>
+          <select id="iVehicle"></select>
+          <div class="field-error">Please select a vehicle.</div>
+        </div>
+
+        <div class="field" id="fieldAmount">
+          <label for="iAmount">Amount (₹) <span class="req">*</span></label>
+          <input type="number" id="iAmount" placeholder="e.g. 5000" min="0" step="1">
+          <div class="field-error">Please enter a valid amount.</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="cancelIncomeBtn">Cancel</button>
+        <button type="submit" class="btn btn-amber">Save Income</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="db.js"></script>
+<script>
+let searchTerm = '';
+let activeFilter = 'all'; // 'today', 'month', 'all'
+let currentPage = 1;
+const pageSize = 10;
+let selectedMonth = todayISO().slice(0, 7); // Default to current month (YYYY-MM)
+
+const modal      = document.getElementById('incomeModal');
+const form       = document.getElementById('incomeForm');
+
+function populateDropdowns(){
+  const customers = dbList(DB_KEYS.customers);
+  const vehicles = dbList(DB_KEYS.vehicles);
+
+  const customerSelect = document.getElementById('iCustomer');
+  if (customers.length === 0) {
+    customerSelect.innerHTML = `<option value="">No customers yet</option>`;
+  } else {
+    customerSelect.innerHTML = '<option value="" disabled selected hidden>Select Customer</option>' + 
+      customers.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+  }
+
+  const vehicleSelect = document.getElementById('iVehicle');
+  if (vehicles.length === 0) {
+    vehicleSelect.innerHTML = `<option value="">No vehicles yet</option>`;
+  } else {
+    vehicleSelect.innerHTML = '<option value="" disabled selected hidden>Select Vehicle</option>' + 
+      vehicles.map(v => `<option value="${v.id}">${escapeHtml(v.name)} — ${escapeHtml(v.number)}</option>`).join('');
+  }
+}
+
+function openModal(){
+  populateDropdowns();
+  document.getElementById('iDate').value = todayISO();
+  document.getElementById('iCustomer').value = '';
+  document.getElementById('iVehicle').value = '';
+  document.getElementById('iAmount').value = '';
+  ['fieldDate','fieldCustomer','fieldVehicle','fieldAmount'].forEach(id => document.getElementById(id).classList.remove('has-error'));
+  modal.classList.add('is-open');
+}
+
+function closeModal(){
+  modal.classList.remove('is-open');
+  form.reset();
+}
+
+document.getElementById('openAddIncome').addEventListener('click', () => {
+  if(dbList(DB_KEYS.customers).length === 0 || dbList(DB_KEYS.vehicles).length === 0){
+    showToast('Add a customer and vehicle first');
+    return;
+  }
+  openModal();
+});
+document.getElementById('closeIncomeModal').addEventListener('click', closeModal);
+document.getElementById('cancelIncomeBtn').addEventListener('click', closeModal);
+modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const date = document.getElementById('iDate').value;
+  const customerId = document.getElementById('iCustomer').value;
+  const vehicleId = document.getElementById('iVehicle').value;
+  const amount = document.getElementById('iAmount').value;
+
+  let hasError = false;
+  const check = (cond, fieldId) => {
+    if(cond){ document.getElementById(fieldId).classList.add('has-error'); hasError = true; }
+    else{ document.getElementById(fieldId).classList.remove('has-error'); }
+  };
+  check(!date, 'fieldDate');
+  check(!customerId, 'fieldCustomer');
+  check(!vehicleId, 'fieldVehicle');
+  check(amount === '' || Number(amount) < 0, 'fieldAmount');
+  if(hasError) return;
+
+  dbInsert(DB_KEYS.income, { date, customerId, vehicleId, amount: Number(amount) });
+  showToast('Income recorded successfully');
+  closeModal();
+  populateMonthSelector();
+  renderIncome();
+});
+
+function formatMonthName(yyyy_mm) {
+  if (!yyyy_mm) return '';
+  const [year, month] = yyyy_mm.split('-');
+  const d = new Date(year, parseInt(month) - 1, 1);
+  return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
+function populateMonthSelector() {
+  const records = dbList(DB_KEYS.income);
+  const months = new Set();
+  records.forEach(r => {
+    if (r.date) {
+      months.add(r.date.slice(0, 7)); // YYYY-MM
+    }
+  });
+  months.add(selectedMonth);
+  months.add(todayISO().slice(0, 7));
+  const sortedMonths = Array.from(months).sort((a,b) => b.localeCompare(a));
+  const selector = document.getElementById('monthSelector');
+  if (selector) {
+    selector.innerHTML = sortedMonths.map(m => `<option value="${m}" ${m === selectedMonth ? 'selected' : ''}>${formatMonthName(m)}</option>`).join('');
+  }
+}
+
+function setFilter(filter) {
+  activeFilter = filter;
+  currentPage = 1;
+  ['btnFilterAll', 'btnFilterToday', 'btnFilterMonth'].forEach(id => {
+    document.getElementById(id).classList.remove('active');
+  });
+  if (filter === 'all') document.getElementById('btnFilterAll').classList.add('active');
+  if (filter === 'today') document.getElementById('btnFilterToday').classList.add('active');
+  if (filter === 'month') document.getElementById('btnFilterMonth').classList.add('active');
+  renderIncome();
+}
+
+function deleteIncome(id) {
+  confirmAction(`Delete this income record? If linked to a booking, this will not change the booking status.`, () => {
+    dbDelete(DB_KEYS.income, id);
+    showToast('Income record deleted');
+    populateMonthSelector();
+    renderIncome();
+  });
+}
+
+function renderIncome() {
+  let records = dbList(DB_KEYS.income);
+
+  // Join properties
+  records.forEach(r => {
+    r.customerName = getCustomerName(r.customerId);
+    r.vehicleName = getVehicleName(r.vehicleId);
+  });
+
+  // Calculate KPIs
+  const today = todayISO();
+  const currentMonth = today.slice(0, 7);
+
+  const todaySum = records.filter(r => r.date === today).reduce((sum, r) => sum + Number(r.amount || 0), 0);
+  const monthSum = records.filter(r => r.date && r.date.slice(0, 7) === selectedMonth).reduce((sum, r) => sum + Number(r.amount || 0), 0);
+  const totalSum = records.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+
+  document.getElementById('kpiToday').textContent = formatINR(todaySum);
+  document.getElementById('kpiMonth').textContent = formatINR(monthSum);
+  document.getElementById('kpiTotal').textContent = formatINR(totalSum);
+
+  // Search
+  if (searchTerm) {
+    const t = searchTerm.toLowerCase();
+    records = records.filter(r =>
+      r.customerName.toLowerCase().includes(t) ||
+      r.vehicleName.toLowerCase().includes(t)
+    );
+  }
+
+  // Filter
+  const monthLabel = formatMonthName(selectedMonth);
+  const badge = document.getElementById('activeFilterBadge');
+  if (activeFilter === 'today') {
+    records = records.filter(r => r.date === today);
+    badge.textContent = 'Today';
+    badge.style.display = 'inline-block';
+  } else if (activeFilter === 'month') {
+    records = records.filter(r => r.date && r.date.slice(0, 7) === selectedMonth);
+    badge.textContent = monthLabel;
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
+
+  // Pagination
+  const totalCount = records.length;
+  document.getElementById('resultCount').textContent = `${totalCount} record${totalCount === 1 ? '' : 's'}`;
+
+  const totalPages = Math.ceil(totalCount / pageSize);
+  if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+
+  const startIndex = (currentPage - 1) * pageSize;
+  const paged = records.slice(startIndex, startIndex + pageSize);
+
+  const tbody = document.getElementById('incomeBody');
+  if (totalCount === 0) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="5">
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        <div class="empty-title">${searchTerm ? 'No records match search' : 'No income records'}</div>
+        <div>${searchTerm ? 'Try search properties like customer name or vehicle.' : 'Record your first invoice amount received here.'}</div>
+      </div>
+    </td></tr>`;
+    document.getElementById('paginationContainer').innerHTML = '';
+    return;
+  }
+
+  tbody.innerHTML = paged.map(r => `
+    <tr>
+      <td class="cell-strong">${formatDate(r.date)}</td>
+      <td>${escapeHtml(r.customerName)}</td>
+      <td>${escapeHtml(r.vehicleName)}</td>
+      <td class="num cell-strong" style="color:var(--green)">${formatINR(r.amount)}</td>
+      <td>
+        <div class="row-actions">
+          ${r.bookingId ? `<span class="cell-muted" style="font-size:11px; margin-right:4px;">Linked to Booking</span>` : ''}
+          <button class="btn-icon" title="Delete" style="color:var(--rust)" onclick='deleteIncomeRow("${r.id}")'>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M3 6h18M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4a1 1 0 011-1h2a1 1 0 011 1v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  // Pagination buttons
+  let pagHtml = '';
+  if (totalPages > 1) {
+    pagHtml += `<div class="pagination">`;
+    pagHtml += `<button class="btn-pag" ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">Prev</button>`;
+    for (let i = 1; i <= totalPages; i++) {
+      pagHtml += `<button class="btn-pag ${currentPage === i ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+    }
+    pagHtml += `<button class="btn-pag" ${currentPage === totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">Next</button>`;
+    pagHtml += `</div>`;
+  }
+  document.getElementById('paginationContainer').innerHTML = pagHtml;
+}
+
+function goToPage(page) {
+  currentPage = page;
+  renderIncome();
+}
+
+function deleteIncomeRow(id) {
+  deleteIncome(id);
+}
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  searchTerm = e.target.value.trim();
+  currentPage = 1;
+  renderIncome();
+});
+
+const monthSelector = document.getElementById('monthSelector');
+if (monthSelector) {
+  monthSelector.addEventListener('change', (e) => {
+    selectedMonth = e.target.value;
+    if (activeFilter === 'month') {
+      renderIncome();
+    } else {
+      setFilter('month');
+    }
+  });
+}
+
+// Init
+populateMonthSelector();
+renderIncome();
+updateSidebarTotals();
+</script>
+</body>
+</html>
