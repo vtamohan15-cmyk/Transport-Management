@@ -128,7 +128,7 @@
             <div class="toolbar">
               <div class="search-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
-                <input type="text" id="searchInput" placeholder="Search by customer, vehicle, or location...">
+                <input type="text" id="searchInput" placeholder="Search by customer, vehicle, material, or location...">
               </div>
               <span class="cell-muted" id="resultCount"></span>
             </div>
@@ -140,6 +140,7 @@
                     <th>Customer Name</th>
                     <th>Mobile Number</th>
                     <th>Vehicle</th>
+                    <th>Material</th>
                     <th>Booking Date</th>
                     <th>Work Location</th>
                     <th class="num">Rental Amount</th>
@@ -198,6 +199,23 @@
             <label for="bLocation">Work Location <span class="req">*</span></label>
             <input type="text" id="bLocation" placeholder="e.g. Velachery Site - Phase 2" autocomplete="off">
             <div class="field-error">Please enter the work location.</div>
+          </div>
+
+          <div class="field" id="fieldMaterial">
+            <label for="bMaterial">Material Type <span class="req">*</span></label>
+            <select id="bMaterial">
+              <option value="" disabled selected hidden>Select Material</option>
+              <option value="None">No Material</option>
+              <option value="கருப்பு M-sand">கருப்பு M-sand</option>
+              <option value="கருப்பு M-sand nices">கருப்பு M-sand nices</option>
+              <option value="வெள்ளைM-sand">வெள்ளைM-sand</option>
+              <option value="வெள்ளைM-sand nices">வெள்ளைM-sand nices</option>
+              <option value="40 மிமீ ஜல்லி">40 மிமீ ஜல்லி</option>
+              <option value="20 மிமீ ஜல்லி">20 மிமீ ஜல்லி</option>
+              <option value="12 மிமீ ஜல்லி">12 மிமீ ஜல்லி</option>
+              <option value="6 மிமீ ஜல்லி">6 மிமீ ஜல்லி</option>
+            </select>
+            <div class="field-error">Please select a material type.</div>
           </div>
 
           <div class="field" id="fieldAmount">
@@ -278,6 +296,8 @@
       amountInput.value = booking ? booking.amount : '';
       amountInput.placeholder = booking ? booking.amount : 'e.g. 8500';
 
+      document.getElementById('bMaterial').value = booking ? (booking.material || 'None') : '';
+
       let initialStatus = 'Pending';
       if (booking) {
         if (booking.status === 'Completed' || booking.status === 'Amount Received') {
@@ -288,7 +308,7 @@
       }
       document.getElementById('bStatus').value = initialStatus;
 
-      ['fieldCustomer', 'fieldVehicle', 'fieldDate', 'fieldLocation', 'fieldAmount'].forEach(id => document.getElementById(id).classList.remove('has-error'));
+      ['fieldCustomer', 'fieldVehicle', 'fieldDate', 'fieldLocation', 'fieldMaterial', 'fieldAmount'].forEach(id => document.getElementById(id).classList.remove('has-error'));
       modal.classList.add('is-open');
     }
 
@@ -311,6 +331,7 @@
       const vehicleId = document.getElementById('bVehicle').value;
       const date = document.getElementById('bDate').value;
       const location = document.getElementById('bLocation').value.trim();
+      const material = document.getElementById('bMaterial').value;
       const amount = document.getElementById('bAmount').value;
       const status = document.getElementById('bStatus').value;
 
@@ -323,6 +344,7 @@
       check(!vehicleId, 'fieldVehicle');
       check(!date, 'fieldDate');
       check(!location, 'fieldLocation');
+      check(!material, 'fieldMaterial');
       check(amount === '' || Number(amount) < 0, 'fieldAmount');
       if (hasError) return;
 
@@ -333,7 +355,7 @@
         if (previousBooking && previousBooking.vehicleId !== vehicleId) {
           dbUpdate(DB_KEYS.vehicles, previousBooking.vehicleId, { status: 'Available' });
         }
-        dbUpdate(DB_KEYS.bookings, editingId, { customerId, vehicleId, date, location, amount: Number(amount), status });
+        dbUpdate(DB_KEYS.bookings, editingId, { customerId, vehicleId, date, location, material, amount: Number(amount), status });
 
         // Sync matching income record based on status
         const incomeRecs = dbList(DB_KEYS.income);
@@ -352,7 +374,7 @@
         }
         showToast('Booking updated successfully');
       } else {
-        const booking = dbInsert(DB_KEYS.bookings, { customerId, vehicleId, date, location, amount: Number(amount), status });
+        const booking = dbInsert(DB_KEYS.bookings, { customerId, vehicleId, date, location, material, amount: Number(amount), status });
         if (status === 'Completed' || status === 'Amount Received') {
           dbInsert(DB_KEYS.income, { date, customerId, vehicleId, amount: Number(amount), bookingId: booking.id });
         }
@@ -431,7 +453,8 @@
           b.customerName.toLowerCase().includes(t) ||
           (b.customerMobile || '').includes(t) ||
           b.vehicleName.toLowerCase().includes(t) ||
-          b.location.toLowerCase().includes(t)
+          b.location.toLowerCase().includes(t) ||
+          (b.material || '').toLowerCase().includes(t)
         );
       }
 
@@ -454,11 +477,11 @@
 
       const tbody = document.getElementById('bookingBody');
       if (totalCount === 0) {
-        tbody.innerHTML = `<tr class="empty-row"><td colspan="8">
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="9">
         <div class="empty-state">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           <div class="empty-title">${searchTerm ? 'No bookings match your search' : 'No bookings yet'}</div>
-          <div>${searchTerm ? 'Try search properties like customer name, mobile, vehicle, or site location.' : 'Create your first rental booking to start tracking equipment leases.'}</div>
+          <div>${searchTerm ? 'Try search properties like customer name, mobile, vehicle, material, or site location.' : 'Create your first rental booking to start tracking equipment leases.'}</div>
         </div>
       </td></tr>`;
         document.getElementById('paginationContainer').innerHTML = '';
@@ -496,6 +519,7 @@
         <td class="cell-strong">${escapeHtml(b.customerName)}</td>
         <td class="cell-muted">${escapeHtml(b.customerMobile || '—')}</td>
         <td>${escapeHtml(b.vehicleName)}</td>
+        <td class="cell-strong" style="color:var(--slate)">${escapeHtml(b.material === 'None' || !b.material ? '—' : b.material)}</td>
         <td>${formatDate(b.date)}</td>
         <td>${escapeHtml(b.location)}</td>
         <td class="num cell-strong">${formatINR(b.amount)}</td>

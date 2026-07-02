@@ -13,7 +13,7 @@ const DB_KEYS = {
   drivers:   'erm_drivers',
   income:    'erm_income',
   expenses:  'erm_expenses',
-  seeded:    'erm_seeded_v5'
+  seeded:    'erm_seeded_v7'
 };
 
 /* ---------- low level read / write ---------- */
@@ -142,6 +142,18 @@ function seedIfEmpty(){
     'ECR Villa Construction', 'Koyambedu Yard Leveling', 'Maduravoyal Flyover Base'
   ];
 
+  const materialsList = [
+    'கருப்பு M-sand',
+    'கருப்பு M-sand nices',
+    'வெள்ளைM-sand',
+    'வெள்ளைM-sand nices',
+    '40 மிமீ ஜல்லி',
+    '20 மிமீ ஜல்லி',
+    '12 மிமீ ஜல்லி',
+    '6 மிமீ ஜல்லி',
+    'None' // No material
+  ];
+
   const expenseTypes = [
     'Diesel', 'Vehicle Service', 'Driver Salary', 'Spare Parts',
     'Tyre Replacement', 'Insurance', 'Toll / Permit', 'Other'
@@ -167,6 +179,7 @@ function seedIfEmpty(){
       vehicleId: vehicle.id,
       date: dateStr,
       location: locations[i % locations.length],
+      material: materialsList[i % materialsList.length],
       amount: amount,
       status: status,
       createdAt: new Date(dateStr + 'T10:00:00Z').toISOString()

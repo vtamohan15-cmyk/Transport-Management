@@ -136,7 +136,7 @@
           <div class="toolbar">
             <div class="search-box">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-              <input type="text" id="searchInput" placeholder="Search by customer or vehicle...">
+              <input type="text" id="searchInput" placeholder="Search by customer, vehicle, or material...">
             </div>
             <span class="cell-muted" id="resultCount"></span>
           </div>
@@ -148,6 +148,7 @@
                   <th>Date</th>
                   <th>Customer Name</th>
                   <th>Vehicle</th>
+                  <th>Material</th>
                   <th class="num">Amount</th>
                   <th style="width:50px;"></th>
                 </tr>
@@ -189,6 +190,23 @@
           <label for="iVehicle">Vehicle <span class="req">*</span></label>
           <select id="iVehicle"></select>
           <div class="field-error">Please select a vehicle.</div>
+        </div>
+
+        <div class="field" id="fieldMaterial">
+          <label for="iMaterial">Material Type <span class="req">*</span></label>
+          <select id="iMaterial">
+            <option value="" disabled selected hidden>Select Material</option>
+            <option value="None">No Material</option>
+            <option value="கருப்பு M-sand">கருப்பு M-sand</option>
+            <option value="கருப்பு M-sand nices">கருப்பு M-sand nices</option>
+            <option value="வெள்ளைM-sand">வெள்ளைM-sand</option>
+            <option value="வெள்ளைM-sand nices">வெள்ளைM-sand nices</option>
+            <option value="40 மிமீ ஜல்லி">40 மிமீ ஜல்லி</option>
+            <option value="20 மிமீ ஜல்லி">20 மிமீ ஜல்லி</option>
+            <option value="12 மிமீ ஜல்லி">12 மிமீ ஜல்லி</option>
+            <option value="6 மிமீ ஜல்லி">6 மிமீ ஜல்லி</option>
+          </select>
+          <div class="field-error">Please select a material type.</div>
         </div>
 
         <div class="field" id="fieldAmount">
@@ -242,8 +260,9 @@ function openModal(){
   document.getElementById('iDate').value = todayISO();
   document.getElementById('iCustomer').value = '';
   document.getElementById('iVehicle').value = '';
+  document.getElementById('iMaterial').value = '';
   document.getElementById('iAmount').value = '';
-  ['fieldDate','fieldCustomer','fieldVehicle','fieldAmount'].forEach(id => document.getElementById(id).classList.remove('has-error'));
+  ['fieldDate','fieldCustomer','fieldVehicle','fieldMaterial','fieldAmount'].forEach(id => document.getElementById(id).classList.remove('has-error'));
   modal.classList.add('is-open');
 }
 
@@ -268,6 +287,7 @@ form.addEventListener('submit', (e) => {
   const date = document.getElementById('iDate').value;
   const customerId = document.getElementById('iCustomer').value;
   const vehicleId = document.getElementById('iVehicle').value;
+  const material = document.getElementById('iMaterial').value;
   const amount = document.getElementById('iAmount').value;
 
   let hasError = false;
@@ -278,10 +298,11 @@ form.addEventListener('submit', (e) => {
   check(!date, 'fieldDate');
   check(!customerId, 'fieldCustomer');
   check(!vehicleId, 'fieldVehicle');
+  check(!material, 'fieldMaterial');
   check(amount === '' || Number(amount) < 0, 'fieldAmount');
   if(hasError) return;
 
-  dbInsert(DB_KEYS.income, { date, customerId, vehicleId, amount: Number(amount) });
+  dbInsert(DB_KEYS.income, { date, customerId, vehicleId, material, amount: Number(amount) });
   showToast('Income recorded successfully');
   closeModal();
   populateMonthSelector();
@@ -340,6 +361,12 @@ function renderIncome() {
   records.forEach(r => {
     r.customerName = getCustomerName(r.customerId);
     r.vehicleName = getVehicleName(r.vehicleId);
+    let mat = r.material;
+    if (!mat && r.bookingId) {
+      const b = dbGet(DB_KEYS.bookings, r.bookingId);
+      if (b) mat = b.material;
+    }
+    r.materialName = mat || '';
   });
 
   // Calculate KPIs
@@ -359,7 +386,8 @@ function renderIncome() {
     const t = searchTerm.toLowerCase();
     records = records.filter(r =>
       r.customerName.toLowerCase().includes(t) ||
-      r.vehicleName.toLowerCase().includes(t)
+      r.vehicleName.toLowerCase().includes(t) ||
+      r.materialName.toLowerCase().includes(t)
     );
   }
 
@@ -390,11 +418,11 @@ function renderIncome() {
 
   const tbody = document.getElementById('incomeBody');
   if (totalCount === 0) {
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="5">
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="6">
       <div class="empty-state">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
         <div class="empty-title">${searchTerm ? 'No records match search' : 'No income records'}</div>
-        <div>${searchTerm ? 'Try search properties like customer name or vehicle.' : 'Record your first invoice amount received here.'}</div>
+        <div>${searchTerm ? 'Try search properties like customer name, vehicle, or material.' : 'Record your first invoice amount received here.'}</div>
       </div>
     </td></tr>`;
     document.getElementById('paginationContainer').innerHTML = '';
@@ -406,6 +434,7 @@ function renderIncome() {
       <td class="cell-strong">${formatDate(r.date)}</td>
       <td>${escapeHtml(r.customerName)}</td>
       <td>${escapeHtml(r.vehicleName)}</td>
+      <td class="cell-strong" style="color:var(--slate)">${escapeHtml(r.materialName === 'None' || !r.materialName ? '—' : r.materialName)}</td>
       <td class="num cell-strong" style="color:var(--green)">${formatINR(r.amount)}</td>
       <td>
         <div class="row-actions">
