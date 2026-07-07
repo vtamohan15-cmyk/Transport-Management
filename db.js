@@ -13,29 +13,41 @@ const DB_KEYS = {
   drivers:   'erm_drivers',
   income:    'erm_income',
   expenses:  'erm_expenses',
-  seeded:    'erm_seeded_v7'
+  seeded:    'erm_seeded_v10'
 };
 
-/* ---------- low level read / write ---------- */
-function dbRead(key){
-  try{
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : [];
-  }catch(e){
-    console.error('DB read failed for', key, e);
-    return [];
-  }
-}
+const MATERIALS_LIST = [
+  'குண்டு கல்',
+  'பங்கர் வேஸ்ட்',
+  'டஸ்ட்',
+  'பிரேம்மரி டஸ்ட்',
+  'ரேட்மிஸ்',
+  '1/4 ஜல்லி',
+  '1/2 ஜல்லி',
+  '3/4 ஜல்லி',
+  '1 1/2ஜல்லி',
+  'குவாரி வேஸ்ட்',
+  'சரல்',
+  'கருப்பு B M sand',
+  'கருப்பு P M sand Nice',
+  'வெள்ளை M sand',
+  'வெள்ளை P sand Nice',
+  'கருப்பு M sand வேஸ்ட்',
+  'வெள்ளை M sand வேஸ்ட்',
+  'செங்கல்',
+  'ஹாலோ பிளாக் 4,6,8 size',
+  'பிலே ஆஷ்',
+  'பேவேர் பிளாக்',
+  'வேட் லெஸ் பிளாக்',
+  'லாக் பிரிக்ஸ்',
+  'கடப்பா கல்',
+  'சுடு தலக்கல்',
+  'குளிங் தலக்கல்'
+];
 
-function dbWrite(key, arr){
-  try{
-    localStorage.setItem(key, JSON.stringify(arr));
-    return true;
-  }catch(e){
-    console.error('DB write failed for', key, e);
-    return false;
-  }
-}
+/* ---------- low level read / write (legacy / no-op) ---------- */
+function dbRead(key){ return []; }
+function dbWrite(key, arr){ return true; }
 
 function uid(prefix){
   return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -46,174 +58,102 @@ function todayISO(){
   return d.toISOString().slice(0,10);
 }
 
-/* ---------- generic CRUD per collection ---------- */
-function dbList(key){ return dbRead(key); }
+/* ---------- generic CRUD per collection (REST API via Sync XHR with Caching) ---------- */
+let dbCache = {};
 
-function dbGet(key, id){
-  return dbRead(key).find(r => r.id === id) || null;
+function dbClearCache() {
+  dbCache = {};
 }
 
-function dbInsert(key, record){
-  const rows = dbRead(key);
-  record.id = record.id || uid(key.replace('erm_',''));
-  record.createdAt = record.createdAt || new Date().toISOString();
-  rows.unshift(record);
-  dbWrite(key, rows);
-  return record;
+function dbList(key) {
+  if (dbCache[key]) {
+    return dbCache[key];
+  }
+  try {
+    const resource = key.replace('erm_', '');
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/' + resource, false);
+    xhr.send();
+    if (xhr.status === 200) {
+      dbCache[key] = JSON.parse(xhr.responseText);
+      return dbCache[key];
+    }
+    return [];
+  } catch (e) {
+    console.error('API dbList failed', e);
+    return [];
+  }
 }
 
-function dbUpdate(key, id, patch){
-  const rows = dbRead(key);
-  const idx = rows.findIndex(r => r.id === id);
-  if(idx === -1) return null;
-  rows[idx] = { ...rows[idx], ...patch };
-  dbWrite(key, rows);
-  return rows[idx];
+function dbGet(key, id) {
+  try {
+    if (dbCache[key]) {
+      const found = dbCache[key].find(r => r.id === id);
+      if (found) return found;
+    }
+    const list = dbList(key);
+    return list.find(r => r.id === id) || null;
+  } catch (e) {
+    console.error('API dbGet failed', e);
+    return null;
+  }
 }
 
-function dbDelete(key, id){
-  const rows = dbRead(key);
-  const next = rows.filter(r => r.id !== id);
-  dbWrite(key, next);
-  return next.length !== rows.length;
+function dbInsert(key, record) {
+  dbClearCache();
+  try {
+    const resource = key.replace('erm_', '');
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/' + resource, false);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.send(JSON.stringify(record));
+    if (xhr.status === 200 || xhr.status === 201) {
+      return JSON.parse(xhr.responseText);
+    }
+    return record;
+  } catch (e) {
+    console.error('API dbInsert failed', e);
+    return record;
+  }
+}
+
+function dbUpdate(key, id, patch) {
+  dbClearCache();
+  try {
+    const resource = key.replace('erm_', '');
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', '/api/' + resource + '/' + id, false);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.send(JSON.stringify(patch));
+    if (xhr.status === 200) {
+      return JSON.parse(xhr.responseText);
+    }
+    return null;
+  } catch (e) {
+    console.error('API dbUpdate failed', e);
+    return null;
+  }
+}
+
+function dbDelete(key, id) {
+  dbClearCache();
+  try {
+    const resource = key.replace('erm_', '');
+    const xhr = new XMLHttpRequest();
+    xhr.open('DELETE', '/api/' + resource + '/' + id, false);
+    xhr.send();
+    if (xhr.status === 200) {
+      return true;
+    }
+    return false;
+  } catch (e) {
+    console.error('API dbDelete failed', e);
+    return false;
+  }
 }
 
 /* ---------- seed data (first run only) ---------- */
-function seedIfEmpty(){
-  if(localStorage.getItem(DB_KEYS.seeded)) return;
-
-  const vehicles = [
-    { id: uid('vehicles'), name: 'Tata Tipper - 1',  number: 'TN 09 AX 4521', type: 'Tipper', status: 'Available',  createdAt: new Date().toISOString() },
-    { id: uid('vehicles'), name: 'Tata Tipper - 2',  number: 'TN 09 AX 7732', type: 'Tipper', status: 'Available', createdAt: new Date().toISOString() },
-    { id: uid('vehicles'), name: 'JCB 3DX',          number: 'TN 22 BJ 1190', type: 'JCB',    status: 'Available', createdAt: new Date().toISOString() },
-    { id: uid('vehicles'), name: 'JCB 3DX Backhoe',  number: 'TN 22 BJ 5564', type: 'JCB',    status: 'Booked',    createdAt: new Date().toISOString() },
-    { id: uid('vehicles'), name: 'Ashok Leyland Tipper', number: 'TN 09 CK 8843', type: 'Tipper', status: 'Available', createdAt: new Date().toISOString() }
-  ];
-  dbWrite(DB_KEYS.vehicles, vehicles);
-
-  const customers = [
-    { id: uid('customers'), name: 'Murugan Constructions', mobile: '9444112233', address: 'Velachery, Chennai',  createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'R. Saravanan',          mobile: '9876501234', address: 'Tambaram, Chennai',    createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Lakshmi Builders',      mobile: '9123456780', address: 'Porur, Chennai',       createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Adyar Infrastructure',  mobile: '9345678901', address: 'Adyar, Chennai',       createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Balaji Contractors',    mobile: '9456789012', address: 'Guindy, Chennai',      createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Chennai Earthmovers',   mobile: '9567890123', address: 'Koyambedu, Chennai',   createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Deccan Developers',     mobile: '9678901234', address: 'T. Nagar, Chennai',    createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Eswari Foundations',    mobile: '9789012345', address: 'Mylapore, Chennai',    createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Ganesh & Co',           mobile: '9890123456', address: 'Anna Nagar, Chennai',  createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Harish Blue Metals',    mobile: '9901234567', address: 'Chromepet, Chennai',   createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Imperial Projects',     mobile: '9012345678', address: 'Nungambakkam, Chennai',createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Jaya Foundations',      mobile: '9123456789', address: 'Poonamallee, Chennai', createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Karthik & Sons',        mobile: '9234567890', address: 'Ambattur, Chennai',    createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'L&T Allied Works',      mobile: '9345123456', address: 'Manapakkam, Chennai',  createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Metro Civic Builders',  mobile: '9456234567', address: 'Egmore, Chennai',      createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Natesan Engineers',     mobile: '9567345678', address: 'Saidapet, Chennai',    createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Om Sakthi Builders',    mobile: '9678456789', address: 'Madipakkam, Chennai',  createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Pranav Real Estate',    mobile: '9789567890', address: 'Thiruvanmiyur, Chennai',createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Quality Earthworks',    mobile: '9890678901', address: 'Pallavaram, Chennai',  createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Raj & Raj Co',          mobile: '9901789012', address: 'Perambur, Chennai',    createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Siva & Murugan Ltd',    mobile: '9012890123', address: 'Royapettah, Chennai',  createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Triple S Enterprise',   mobile: '9123901234', address: 'Thoraipakkam, Chennai',createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'United Contractors',    mobile: '9234012345', address: 'Sholinganallur, Chennai',createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Vetri Excavations',     mobile: '9345129012', address: 'Avadi, Chennai',       createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Win-Win Builders',      mobile: '9456230123', address: 'Kolathur, Chennai',    createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Yuvraj Foundations',    mobile: '9567341234', address: 'Pallikaranai, Chennai',createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Zenith Infra',          mobile: '9678452345', address: 'Alandur, Chennai',     createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Anjali Builders',       mobile: '9789563456', address: 'Medavakkam, Chennai',  createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Bharath Blue Metals',   mobile: '9890674567', address: 'Ullagaram, Chennai',   createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Cholan Foundations',    mobile: '9901785678', address: 'Maduravoyal, Chennai', createdAt: new Date().toISOString() }
-  ];
-  dbWrite(DB_KEYS.customers, customers);
-
-  const drivers = [
-    { id: uid('drivers'), name: 'Kumar', mobile: '9988776655', vehicleId: vehicles[0].id, createdAt: new Date().toISOString() },
-    { id: uid('drivers'), name: 'Selvam', mobile: '9871234560', vehicleId: vehicles[3].id, createdAt: new Date().toISOString() },
-    { id: uid('drivers'), name: 'Raja', mobile: '9000011122', vehicleId: '', createdAt: new Date().toISOString() }
-  ];
-  dbWrite(DB_KEYS.drivers, drivers);
-
-  const bookings = [];
-  const income = [];
-  const expenses = [];
-
-  const locations = [
-    'Velachery Site - Phase 2', 'Porur Layout Excavation', 'Tambaram Road Project',
-    'Guindy Metro Station Site', 'Adyar Building Groundwork', 'OMR IT Park Extension',
-    'ECR Villa Construction', 'Koyambedu Yard Leveling', 'Maduravoyal Flyover Base'
-  ];
-
-  const materialsList = [
-    'கருப்பு M-sand',
-    'கருப்பு M-sand nices',
-    'வெள்ளைM-sand',
-    'வெள்ளைM-sand nices',
-    '40 மிமீ ஜல்லி',
-    '20 மிமீ ஜல்லி',
-    '12 மிமீ ஜல்லி',
-    '6 மிமீ ஜல்லி',
-    'None' // No material
-  ];
-
-  const expenseTypes = [
-    'Diesel', 'Vehicle Service', 'Driver Salary', 'Spare Parts',
-    'Tyre Replacement', 'Insurance', 'Toll / Permit', 'Other'
-  ];
-
-  // Seed 30 items spanning May and June 2026
-  for (let i = 1; i <= 30; i++) {
-    // Generate dates: May (05) and June (06) 2026
-    const day = (i * 3) % 28 + 1;
-    const month = (i % 2 === 0) ? '05' : '06';
-    const dateStr = `2026-${month}-${day.toString().padStart(2, '0')}`;
-
-    const customer = customers[i % customers.length];
-    const vehicle = vehicles[i % vehicles.length];
-    const amount = 5000 + (i * 500); // 5500 to 15000
-    // Make some pending, some paid
-    const status = (i % 3 === 0) ? 'Pending' : 'Completed';
-
-    const bId = uid('bookings');
-    bookings.push({
-      id: bId,
-      customerId: customer.id,
-      vehicleId: vehicle.id,
-      date: dateStr,
-      location: locations[i % locations.length],
-      material: materialsList[i % materialsList.length],
-      amount: amount,
-      status: status,
-      createdAt: new Date(dateStr + 'T10:00:00Z').toISOString()
-    });
-
-    if (status === 'Completed') {
-      income.push({
-        id: uid('income'),
-        date: dateStr,
-        customerId: customer.id,
-        vehicleId: vehicle.id,
-        amount: amount,
-        bookingId: bId,
-        createdAt: new Date(dateStr + 'T10:05:00Z').toISOString()
-      });
-    }
-
-    // Seed corresponding expenses
-    const expAmount = 1500 + (i * 250); // 1750 to 6500
-    expenses.push({
-      id: uid('expenses'),
-      date: dateStr,
-      type: expenseTypes[i % expenseTypes.length],
-      amount: expAmount,
-      createdAt: new Date(dateStr + 'T12:00:00Z').toISOString()
-    });
-  }
-
-  dbWrite(DB_KEYS.bookings, bookings);
-  dbWrite(DB_KEYS.income, income);
-  dbWrite(DB_KEYS.expenses, expenses);
-
-  localStorage.setItem(DB_KEYS.seeded, '1');
-}
+function seedIfEmpty(){}
 
 /* ---------- formatting helpers ---------- */
 function formatINR(n){
@@ -232,6 +172,15 @@ function escapeHtml(str){
   const div = document.createElement('div');
   div.textContent = str == null ? '' : String(str);
   return div.innerHTML;
+}
+
+function formatJCBHours(val) {
+  if (!val) return '—';
+  const num = Number(val);
+  const hrs = Math.floor(num);
+  const mins = Math.round((num - hrs) * 60);
+  const minsStr = mins.toString().padStart(2, '0');
+  return `${hrs} hr ${minsStr} min`;
 }
 
 /* ---------- lookups across collections ---------- */
@@ -335,44 +284,7 @@ function initSidebarToggle(){
    page scripts loaded after this file can safely render data right away. */
 seedIfEmpty();
 
-function syncExistingCompletedBookingsToIncome() {
-  try {
-    const bookings = dbList(DB_KEYS.bookings);
-    const income = dbList(DB_KEYS.income);
-    let changed = false;
-
-    bookings.forEach(b => {
-      const isPaid = b.status === 'Completed' || b.status === 'Amount Received';
-      const incomeIdx = income.findIndex(r => r.bookingId === b.id);
-      if (isPaid) {
-        if (incomeIdx === -1) {
-          income.unshift({
-            id: uid('income'),
-            date: b.date,
-            customerId: b.customerId,
-            vehicleId: b.vehicleId,
-            amount: Number(b.amount || 0),
-            bookingId: b.id,
-            createdAt: b.createdAt || new Date().toISOString()
-          });
-          changed = true;
-        }
-      } else {
-        if (incomeIdx !== -1) {
-          income.splice(incomeIdx, 1);
-          changed = true;
-        }
-      }
-    });
-
-    if (changed) {
-      dbWrite(DB_KEYS.income, income);
-    }
-  } catch (e) {
-    console.error('Error syncing completed bookings to income:', e);
-  }
-}
-syncExistingCompletedBookingsToIncome();
+function syncExistingCompletedBookingsToIncome() {}
 
 function updateSidebarTotals() {
   const allBookings = dbList(DB_KEYS.bookings);
@@ -416,5 +328,39 @@ function updateSidebarTotals() {
 document.addEventListener('DOMContentLoaded', () => {
   initSidebarToggle();
   updateSidebarTotals();
+
+  // Enter key navigation in forms
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const target = e.target;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT')) {
+        const form = target.form;
+        if (form) {
+          e.preventDefault();
+          const elements = Array.from(form.elements).filter(el => {
+            return (el.tagName === 'INPUT' || el.tagName === 'SELECT') && 
+                   el.type !== 'hidden' && 
+                   !el.disabled && 
+                   el.offsetParent !== null;
+          });
+          const index = elements.indexOf(target);
+          if (index > -1 && index < elements.length - 1) {
+            elements[index + 1].focus();
+          } else if (index === elements.length - 1) {
+            const submitBtn = form.querySelector('[type="submit"]') || form.querySelector('button:not([type="button"])');
+            if (submitBtn) {
+              submitBtn.click();
+            } else {
+              if (typeof form.requestSubmit === 'function') {
+                form.requestSubmit();
+              } else {
+                form.submit();
+              }
+            }
+          }
+        }
+      }
+    }
+  });
 });
 

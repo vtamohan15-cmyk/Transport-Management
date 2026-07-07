@@ -102,9 +102,8 @@
           <div class="kpi-value" id="kpiToday">₹0</div>
         </div>
         <div class="kpi-card" style="--kpi-accent:var(--amber)" id="kpiCardMonth">
-          <div class="kpi-label" style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-            <span>Month</span>
-            <select id="monthSelector" style="background:transparent; border:none; padding:0; font-weight:600; color:inherit; font-size:inherit; font-family:inherit; cursor:pointer; outline:none; text-align:right;"></select>
+          <div class="kpi-label">Month's Expense
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
           </div>
           <div class="kpi-value" id="kpiMonth">₹0</div>
         </div>
@@ -129,9 +128,12 @@
         </div>
         <div class="section-card-body">
           <div class="toolbar">
-            <div class="search-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-              <input type="text" id="searchInput" placeholder="Search by expense type...">
+            <div style="display:flex; align-items:center; gap:10px; flex:1; max-width:520px;">
+              <div class="search-box" style="max-width:none; width: 100%;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input type="text" id="searchInput" placeholder="Search by expense type...">
+              </div>
+              <select id="monthSelector" style="padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); font-size: 13.5px; font-weight: 500; color: var(--charcoal); cursor: pointer; outline: none; min-width: 140px; height: 38px;"></select>
             </div>
             <span class="cell-muted" id="resultCount"></span>
           </div>
@@ -281,6 +283,23 @@ function populateMonthSelector() {
 function setFilter(filter) {
   activeFilter = filter;
   currentPage = 1;
+
+  // Highlight active KPI card
+  ['kpiCardToday', 'kpiCardMonth', 'kpiCardTotal'].forEach(id => {
+    const card = document.getElementById(id);
+    if (card) card.classList.remove('active');
+  });
+  if (filter === 'today') {
+    const card = document.getElementById('kpiCardToday');
+    if (card) card.classList.add('active');
+  } else if (filter === 'month') {
+    const card = document.getElementById('kpiCardMonth');
+    if (card) card.classList.add('active');
+  } else if (filter === 'all') {
+    const card = document.getElementById('kpiCardTotal');
+    if (card) card.classList.add('active');
+  }
+
   renderExpenses();
 }
 
@@ -405,9 +424,14 @@ if (monthSelector) {
   });
 }
 
+// Add click listeners to KPI cards for easy filtering
+document.getElementById('kpiCardToday').addEventListener('click', () => setFilter('today'));
+document.getElementById('kpiCardMonth').addEventListener('click', () => setFilter('month'));
+document.getElementById('kpiCardTotal').addEventListener('click', () => setFilter('all'));
+
 // Init
 populateMonthSelector();
-renderExpenses();
+setFilter('all');
 updateSidebarTotals();
 </script>
 </body>

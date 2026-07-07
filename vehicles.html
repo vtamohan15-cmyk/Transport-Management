@@ -155,8 +155,10 @@
         <div class="field" id="fieldType">
           <label for="vType">Vehicle Type <span class="req">*</span></label>
           <select id="vType">
-            <option value="Tipper">Tipper</option>
+            <option value="Tipper-2">Tipper-2</option>
+            <option value="Tipper-4">Tipper-4</option>
             <option value="JCB">JCB</option>
+            <option value="Tractor">Tractor</option>
           </select>
         </div>
 
@@ -198,7 +200,7 @@ function openModal(vehicle){
   numberInput.value = vehicle ? vehicle.number : '';
   numberInput.placeholder = vehicle ? vehicle.number : 'e.g. TN 09 AX 4521';
 
-  document.getElementById('vType').value = vehicle ? vehicle.type : 'Tipper';
+  document.getElementById('vType').value = vehicle ? vehicle.type : 'Tipper-2';
   document.getElementById('vStatus').value = vehicle ? vehicle.status : 'Available';
   ['fieldName','fieldNumber'].forEach(id => document.getElementById(id).classList.remove('has-error'));
   modal.classList.add('is-open');

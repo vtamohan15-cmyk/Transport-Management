@@ -92,7 +92,7 @@
           <h1>Dashboard</h1>
         </div>
       </div>
-      <button class="btn btn-amber" onclick="location.href='bookings.html'">
+      <button class="btn btn-amber" id="openAddBooking">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
         New Booking
       </button>
@@ -162,12 +162,12 @@
             <!-- Quick Actions Hub -->
             <h3 class="subsection-title">Quick Actions</h3>
             <div class="quick-actions-grid">
-              <a href="bookings.html" class="quick-action-btn">
+              <div class="quick-action-btn" id="openAddBookingQuick" style="cursor:pointer;">
                 <div class="action-icon" style="background: var(--amber-tint); color: var(--amber-dark);">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                 </div>
                 <span>Create Booking</span>
-              </a>
+              </div>
               <a href="vehicles.html" class="quick-action-btn">
                 <div class="action-icon" style="background: var(--green-tint); color: var(--green);">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h2l2-5h7l3 5h4M3 17v-2a2 2 0 012-2h2M14 12V7a1 1 0 00-1-1h-3a1 1 0 00-1 1v5"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
@@ -191,9 +191,123 @@
         </div>
       </div>
 
+      <!-- Bookings List (Paid & Unpaid) Section -->
+      <div class="section-card" style="margin-top:24px;">
+        <div class="section-card-head" style="display:flex; justify-content:space-between; align-items:center;">
+          <h2>Bookings List (Paid & Unpaid)</h2>
+          <button class="btn btn-outline" onclick="location.href='bookings.html'" style="padding: 6px 12px; font-size:12.5px;">View Bookings Page</button>
+        </div>
+        <div class="section-card-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer Name</th>
+                  <th>Vehicle</th>
+                  <th>Material</th>
+                  <th>Loads / Hrs</th>
+                  <th>Booking Date</th>
+                  <th>Work Location</th>
+                  <th class="num">Rental Amount</th>
+                  <th>Status</th>
+                  <th style="width:130px;"></th>
+                </tr>
+              </thead>
+              <tbody id="dashboardBookingBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
     </main>
   </div>
 </div>
+
+  <!-- ===================== ADD / EDIT MODAL ===================== -->
+  <div class="modal-overlay" id="bookingModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+      <div class="modal-head">
+        <h3 id="bookingModalTitle">Create Booking</h3>
+        <button type="button" class="modal-close" id="closeBookingModal" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="bookingForm">
+        <div class="modal-body">
+          <input type="hidden" id="bookingId">
+
+          <div class="field" id="fieldCustomer">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
+              <label for="bCustomer" style="margin:0;">Customer Name <span class="req">*</span></label>
+              <a href="customers.html?add=true&returnTo=index.html" style="font-size:12.5px; color:var(--amber); font-weight:600; text-decoration:none;" onmouseover="this.style.color='var(--amber-dark)'" onmouseout="this.style.color='var(--amber)'">+ Add New Customer</a>
+            </div>
+            <select id="bCustomer"></select>
+            <div class="field-error">Please select a customer.</div>
+          </div>
+
+          <div class="field" id="fieldVehicle">
+            <label for="bVehicle">Vehicle <span class="req">*</span></label>
+            <select id="bVehicle"></select>
+            <div class="field-hint" id="vehicleHint"></div>
+            <div class="field-error">Please select a vehicle.</div>
+          </div>
+
+          <div class="field" id="fieldDate">
+            <label for="bDate">Booking Date <span class="req">*</span></label>
+            <input type="date" id="bDate">
+            <div class="field-error">Please choose a booking date.</div>
+          </div>
+
+          <div class="field" id="fieldLocation">
+            <label for="bLocation">Work Location <span class="req">*</span></label>
+            <input type="text" id="bLocation" placeholder="e.g. Velachery Site - Phase 2" autocomplete="off">
+            <div class="field-error">Please enter the work location.</div>
+          </div>
+
+          <div class="field" id="fieldMaterial">
+            <label for="bMaterial">Material Type <span class="req">*</span></label>
+            <select id="bMaterial">
+              <option value="" disabled selected hidden>Select Material</option>
+              <option value="None">No Material</option>
+            </select>
+            <div class="field-error">Please select a material type.</div>
+          </div>
+
+          <div class="field" id="fieldLoadCount">
+            <label for="bLoadCount">Load Count <span class="req">*</span></label>
+            <input type="number" id="bLoadCount" placeholder="e.g. 1" min="1" step="1" value="1">
+            <div class="field-error">Please enter a valid load count.</div>
+          </div>
+
+          <div class="field" id="fieldWorkingHours" style="display:none;">
+            <label for="bWorkingHours">Working Hours <span class="req">*</span></label>
+            <input type="number" id="bWorkingHours" placeholder="e.g. 8" min="0.1" step="0.1">
+            <div class="field-error">Please enter valid working hours.</div>
+          </div>
+
+          <div class="field" id="fieldAmount">
+            <label for="bAmount">Rental Amount (₹) <span class="req">*</span></label>
+            <input type="number" id="bAmount" placeholder="e.g. 8500" min="0" step="1">
+            <div class="field-error">Please enter a valid rental amount.</div>
+          </div>
+
+          <div class="field" id="fieldStatus">
+            <label for="bStatus">Status</label>
+            <select id="bStatus">
+              <option value="Pending">Pending</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" id="cancelBookingBtn">Cancel</button>
+          <button type="submit" class="btn btn-amber">Save Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
 <script src="db.js"></script>
 <script>
@@ -344,9 +458,310 @@ function renderDashboard(){
   document.getElementById('utilizationRing').style.strokeDashoffset = offset;
   document.getElementById('gaugeBookedCount').textContent = bookedVehicles;
   document.getElementById('gaugeTotalCount').textContent = totalVehicles;
+
+  // 3. Render Bookings Table
+  const tbody = document.getElementById('dashboardBookingBody');
+  if (tbody) {
+    if (bookings.length === 0) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="9">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <div class="empty-title">No bookings yet</div>
+        </div>
+      </td></tr>`;
+    } else {
+      tbody.innerHTML = bookings.map(b => {
+        const isPaid = b.status === 'Completed' || b.status === 'Amount Received';
+        const statusBadge = isPaid
+          ? `<span class="status-flag is-available">Completed</span>`
+          : `<span class="status-flag is-booked">Pending</span>`;
+
+        let actionCellContent = `
+        <div class="row-actions">
+      `;
+        if (!isPaid) {
+          actionCellContent += `
+          <button class="btn-icon" title="Mark Completed" style="color:var(--green)" onclick='completeBookingRow("${b.id}")'>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+          </button>
+        `;
+        }
+        actionCellContent += `
+          <button class="btn-icon" title="Edit" onclick='editBookingRow("${b.id}")'>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon" title="Delete" style="color:var(--rust)" onclick='deleteBookingRow("${b.id}")'>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M3 6h18M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4a1 1 0 011-1h2a1 1 0 011 1v2"/></svg>
+          </button>
+        </div>
+      `;
+
+        const v = dbGet(DB_KEYS.vehicles, b.vehicleId);
+        const isV_JCB = v && v.type === 'JCB';
+        const materialDisp = isV_JCB ? '—' : (b.material === 'None' || !b.material ? '—' : b.material);
+        const loadCountDisp = isV_JCB ? (b.workingHours ? formatJCBHours(b.workingHours) : '—') : (b.loadCount || '—');
+
+        return `
+          <tr>
+            <td class="cell-strong">${escapeHtml(getCustomerName(b.customerId))}</td>
+            <td>${escapeHtml(getVehicleName(b.vehicleId))}</td>
+            <td class="cell-strong" style="color:var(--slate)">${escapeHtml(materialDisp)}</td>
+            <td>${escapeHtml(loadCountDisp)}</td>
+            <td>${formatDate(b.date)}</td>
+            <td>${escapeHtml(b.location)}</td>
+            <td class="num cell-strong">${formatINR(b.amount)}</td>
+            <td>${statusBadge}</td>
+            <td>${actionCellContent}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
 }
 
 renderDashboard();
+
+let editingId = null;
+const modal = document.getElementById('bookingModal');
+const form = document.getElementById('bookingForm');
+const modalTitle = document.getElementById('bookingModalTitle');
+
+function populateDropdowns(selectedVehicleId) {
+  const customers = dbList(DB_KEYS.customers);
+  const vehicles = dbList(DB_KEYS.vehicles);
+
+  const customerSelect = document.getElementById('bCustomer');
+  if (customers.length === 0) {
+    customerSelect.innerHTML = `<option value="">No customers yet — click "+ Add New Customer" first</option>`;
+  } else {
+    customerSelect.innerHTML = '<option value="" disabled selected hidden>Select Customer</option>' +
+      customers.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${escapeHtml(c.mobile)})</option>`).join('');
+  }
+
+  const vehicleSelect = document.getElementById('bVehicle');
+  let eligible = vehicles.filter(v => v.status === 'Available' || v.id === selectedVehicleId);
+  if (eligible.length === 0) {
+    vehicleSelect.innerHTML = `<option value="">No available vehicles</option>`;
+  } else {
+    vehicleSelect.innerHTML = '<option value="" disabled selected hidden>Select Vehicle</option>' +
+      eligible.map(v => `<option value="${v.id}">${escapeHtml(v.name)} — ${escapeHtml(v.number)} (${escapeHtml(v.type)})</option>`).join('');
+  }
+  document.getElementById('vehicleHint').textContent = vehicles.filter(v => v.status === 'Available').length === 0
+    ? 'No vehicles are currently available — free one up or add a new vehicle.'
+    : 'Only vehicles marked Available are shown.';
+
+  const materialSelect = document.getElementById('bMaterial');
+  if (materialSelect && materialSelect.options.length <= 2) {
+    MATERIALS_LIST.forEach(mat => {
+      const opt = document.createElement('option');
+      opt.value = mat;
+      opt.textContent = mat;
+      materialSelect.appendChild(opt);
+    });
+  }
+}
+
+function openModal(booking) {
+  editingId = booking ? booking.id : null;
+  modalTitle.textContent = booking ? 'Edit Booking' : 'Create Booking';
+  populateDropdowns(booking ? booking.vehicleId : null);
+
+  document.getElementById('bCustomer').value = booking ? booking.customerId : '';
+  document.getElementById('bVehicle').value = booking ? booking.vehicleId : '';
+  document.getElementById('bDate').value = booking ? booking.date : todayISO();
+
+  const locationInput = document.getElementById('bLocation');
+  const amountInput = document.getElementById('bAmount');
+
+  locationInput.value = booking ? booking.location : '';
+  locationInput.placeholder = booking ? booking.location : 'e.g. Velachery Site - Phase 2';
+
+  amountInput.value = booking ? booking.amount : '';
+  amountInput.placeholder = booking ? booking.amount : 'e.g. 8500';
+
+  document.getElementById('bMaterial').value = booking ? (booking.material || 'None') : '';
+  document.getElementById('bLoadCount').value = booking ? (booking.loadCount || 1) : 1;
+  document.getElementById('bWorkingHours').value = booking ? (booking.workingHours || '') : '';
+
+  let initialStatus = 'Pending';
+  if (booking) {
+    if (booking.status === 'Completed' || booking.status === 'Amount Received') {
+      initialStatus = 'Completed';
+    } else {
+      initialStatus = 'Pending';
+    }
+  }
+  document.getElementById('bStatus').value = initialStatus;
+
+  // JCB check
+  const handleVehicleChange = (vId) => {
+    const vehicle = dbGet(DB_KEYS.vehicles, vId);
+    const materialField = document.getElementById('fieldMaterial');
+    const loadCountField = document.getElementById('fieldLoadCount');
+    const workingHoursField = document.getElementById('fieldWorkingHours');
+    if (vehicle && vehicle.type === 'JCB') {
+      materialField.style.display = 'none';
+      loadCountField.style.display = 'none';
+      workingHoursField.style.display = '';
+    } else {
+      materialField.style.display = '';
+      loadCountField.style.display = '';
+      workingHoursField.style.display = 'none';
+    }
+  };
+
+  document.getElementById('bVehicle').onchange = (e) => handleVehicleChange(e.target.value);
+  handleVehicleChange(booking ? booking.vehicleId : '');
+
+  ['fieldCustomer', 'fieldVehicle', 'fieldDate', 'fieldLocation', 'fieldMaterial', 'fieldLoadCount', 'fieldWorkingHours', 'fieldAmount'].forEach(id => document.getElementById(id).classList.remove('has-error'));
+  modal.classList.add('is-open');
+}
+
+function closeModal() {
+  modal.classList.remove('is-open');
+  editingId = null;
+  form.reset();
+}
+
+function editBookingRow(id) {
+  const b = dbGet(DB_KEYS.bookings, id);
+  if (b) openModal(b);
+}
+
+function deleteBooking(id, label) {
+  confirmAction(`Delete booking for <strong>${escapeHtml(label)}</strong>? The linked vehicle will be marked Available again.`, () => {
+    const booking = dbGet(DB_KEYS.bookings, id);
+    if (booking && booking.status !== 'Amount Received' && booking.status !== 'Completed') {
+      dbUpdate(DB_KEYS.vehicles, booking.vehicleId, { status: 'Available' });
+    }
+    const incomeRecs = dbList(DB_KEYS.income);
+    const matchingIncome = incomeRecs.find(r => r.bookingId === id);
+    if (matchingIncome) {
+      dbDelete(DB_KEYS.income, matchingIncome.id);
+    }
+
+    dbDelete(DB_KEYS.bookings, id);
+    showToast('Booking deleted');
+    renderDashboard();
+  });
+}
+
+function deleteBookingRow(id) {
+  const b = dbGet(DB_KEYS.bookings, id);
+  if (b) deleteBooking(id, getCustomerName(b.customerId) + ' / ' + getVehicleName(b.vehicleId));
+}
+
+function completeBookingRow(id) {
+  const b = dbGet(DB_KEYS.bookings, id);
+  if (!b) return;
+  confirmAction(`Mark booking for <strong>${escapeHtml(getCustomerName(b.customerId))}</strong> as Completed? This will release the vehicle <strong>${escapeHtml(getVehicleName(b.vehicleId))}</strong> and record the income.`, () => {
+    dbUpdate(DB_KEYS.bookings, id, { status: 'Completed' });
+    dbUpdate(DB_KEYS.vehicles, b.vehicleId, { status: 'Available' });
+
+    const incomeRecs = dbList(DB_KEYS.income);
+    const matchingIncome = incomeRecs.find(r => r.bookingId === id);
+    if (!matchingIncome) {
+      dbInsert(DB_KEYS.income, { date: b.date, customerId: b.customerId, vehicleId: b.vehicleId, amount: Number(b.amount), bookingId: id });
+    }
+
+    showToast('Booking completed and amount received');
+    renderDashboard();
+  }, 'Completed', 'var(--green)');
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const customerId = document.getElementById('bCustomer').value;
+  const vehicleId = document.getElementById('bVehicle').value;
+  const date = document.getElementById('bDate').value;
+  const location = document.getElementById('bLocation').value.trim();
+
+  const vehicle = dbGet(DB_KEYS.vehicles, vehicleId);
+  const isJCB = vehicle && vehicle.type === 'JCB';
+
+  const material = isJCB ? 'None' : document.getElementById('bMaterial').value;
+  const loadCount = isJCB ? 0 : document.getElementById('bLoadCount').value;
+  const workingHours = isJCB ? document.getElementById('bWorkingHours').value : '';
+  const amount = document.getElementById('bAmount').value;
+  const status = document.getElementById('bStatus').value;
+
+  let hasError = false;
+  const check = (cond, fieldId) => {
+    if (cond) { document.getElementById(fieldId).classList.add('has-error'); hasError = true; }
+    else { document.getElementById(fieldId).classList.remove('has-error'); }
+  };
+  check(!customerId, 'fieldCustomer');
+  check(!vehicleId, 'fieldVehicle');
+  check(!date, 'fieldDate');
+  check(!location, 'fieldLocation');
+  if (isJCB) {
+    check(workingHours === '' || Number(workingHours) <= 0, 'fieldWorkingHours');
+  } else {
+    check(!material, 'fieldMaterial');
+    check(loadCount === '' || Number(loadCount) < 1, 'fieldLoadCount');
+  }
+  check(amount === '' || Number(amount) < 0, 'fieldAmount');
+  if (hasError) return;
+
+  const previousBooking = editingId ? dbGet(DB_KEYS.bookings, editingId) : null;
+
+  if (editingId) {
+    if (previousBooking && previousBooking.vehicleId !== vehicleId) {
+      dbUpdate(DB_KEYS.vehicles, previousBooking.vehicleId, { status: 'Available' });
+    }
+    dbUpdate(DB_KEYS.bookings, editingId, { customerId, vehicleId, date, location, material, loadCount: Number(loadCount), workingHours: isJCB ? Number(workingHours) : 0, amount: Number(amount), status });
+
+    const incomeRecs = dbList(DB_KEYS.income);
+    const matchingIncome = incomeRecs.find(r => r.bookingId === editingId);
+    if (status === 'Completed' || status === 'Amount Received') {
+      if (matchingIncome) {
+        dbUpdate(DB_KEYS.income, matchingIncome.id, { date, customerId, vehicleId, amount: Number(amount) });
+      } else {
+        dbInsert(DB_KEYS.income, { date, customerId, vehicleId, amount: Number(amount), bookingId: editingId });
+      }
+    } else {
+      if (matchingIncome) {
+        dbDelete(DB_KEYS.income, matchingIncome.id);
+      }
+    }
+    showToast('Booking updated successfully');
+  } else {
+    const booking = dbInsert(DB_KEYS.bookings, { customerId, vehicleId, date, location, material, loadCount: Number(loadCount), workingHours: isJCB ? Number(workingHours) : 0, amount: Number(amount), status });
+    if (status === 'Completed' || status === 'Amount Received') {
+      dbInsert(DB_KEYS.income, { date, customerId, vehicleId, amount: Number(amount), bookingId: booking.id });
+    }
+    showToast('Booking created successfully');
+  }
+
+  if (status === 'Completed' || status === 'Amount Received') {
+    dbUpdate(DB_KEYS.vehicles, vehicleId, { status: 'Available' });
+  } else {
+    dbUpdate(DB_KEYS.vehicles, vehicleId, { status: 'Booked' });
+  }
+
+  closeModal();
+  renderDashboard();
+});
+
+document.getElementById('openAddBooking').addEventListener('click', () => openModal(null));
+document.getElementById('openAddBookingQuick').addEventListener('click', () => openModal(null));
+
+// Auto-open modal if returned from customer addition
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const newCustId = params.get('newCustomerId');
+  if (newCustId) {
+    openModal(null);
+    const customerSelect = document.getElementById('bCustomer');
+    if (customerSelect) {
+      customerSelect.value = newCustId;
+    }
+    const url = new URL(window.location);
+    url.searchParams.delete('newCustomerId');
+    window.history.replaceState({}, '', url);
+  }
+});
+
 </script>
 </body>
 </html>
