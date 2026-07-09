@@ -61,7 +61,10 @@ function todayISO() {
 /* ---------- generic CRUD per collection (REST API via Sync XHR with Caching) ---------- */
 let dbCache = {};
 
-const API_BASE = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+const API_BASE = (
+  window.location.port === '3000' ||
+  window.location.hostname.includes('onrender.com')
+)
   ? ''
   : 'https://transport-management-xjtw.onrender.com';
 
