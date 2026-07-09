@@ -68,6 +68,125 @@ const API_BASE = (
   ? ''
   : 'https://transport-management-xjtw.onrender.com';
 
+let apiFetchFailed = false;
+
+function showGlobalLoaderError(message) {
+  apiFetchFailed = true;
+  const loader = document.getElementById('globalLoader');
+  const spinner = document.getElementById('globalLoaderSpinner');
+  const text = document.getElementById('globalLoaderText');
+  const errorDiv = document.getElementById('globalLoaderError');
+  const errorMsg = document.getElementById('globalLoaderErrorMsg');
+  
+  if (loader && errorDiv) {
+    if (spinner) spinner.style.display = 'none';
+    if (text) text.style.display = 'none';
+    errorDiv.style.display = 'flex';
+    if (errorMsg && message) errorMsg.textContent = message;
+    loader.classList.remove('fade-out');
+  }
+}
+
+function initLoader() {
+  if (document.getElementById('globalLoader')) return;
+  
+  const style = document.createElement('style');
+  style.textContent = `
+    .global-loader-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(28, 31, 34, 0.95);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+    }
+    .global-loader-overlay.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .global-loader-spinner {
+      width: 48px; height: 48px;
+      border: 4px solid rgba(232, 162, 61, 0.15);
+      border-top: 4px solid #E8A23D;
+      border-radius: 50%;
+      animation: global-spin 0.8s linear infinite;
+      margin-bottom: 20px;
+    }
+    .global-loader-text {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: #fff;
+      font-family: 'Barlow Condensed', sans-serif;
+      text-transform: uppercase;
+    }
+    .global-loader-error {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 320px;
+      padding: 20px;
+    }
+    .global-loader-error svg {
+      width: 48px; height: 48px;
+      stroke: #C1502E;
+      margin-bottom: 15px;
+    }
+    .global-loader-error h3 {
+      margin: 0 0 10px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 20px;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .global-loader-error p {
+      margin: 0;
+      font-size: 14px;
+      color: #a0aec0;
+      line-height: 1.4;
+    }
+    @keyframes global-spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  `;
+  document.head.appendChild(style);
+
+  const loader = document.createElement('div');
+  loader.id = 'globalLoader';
+  loader.className = 'global-loader-overlay';
+  loader.innerHTML = `
+    <div class="global-loader-spinner" id="globalLoaderSpinner"></div>
+    <div class="global-loader-text" id="globalLoaderText">Connecting to Database...</div>
+    <div class="global-loader-error" id="globalLoaderError">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <h3>Connection Failed</h3>
+      <p id="globalLoaderErrorMsg">Could not retrieve data from the server.</p>
+    </div>
+  `;
+  document.body.appendChild(loader);
+}
+
+if (document.body) {
+  initLoader();
+} else {
+  document.addEventListener('DOMContentLoaded', initLoader);
+}
+
 function dbClearCache() {
   dbCache = {};
 }
@@ -87,10 +206,12 @@ function dbList(key) {
     }
     console.error('API dbList failed', xhr.status, xhr.responseText);
     showToast('Failed to fetch ' + resource + ' from backend (Status: ' + xhr.status + ')', true);
+    showGlobalLoaderError('Failed to fetch ' + resource + ' (Status: ' + xhr.status + ')');
     return [];
   } catch (e) {
     console.error('API dbList failed', e);
     showToast('Failed to fetch ' + resource + ' (Network Error)', true);
+    showGlobalLoaderError('Failed to fetch ' + resource + ' (Network Error)');
     return [];
   }
 }
@@ -353,6 +474,16 @@ function updateSidebarTotals() {
 document.addEventListener('DOMContentLoaded', () => {
   initSidebarToggle();
   updateSidebarTotals();
+
+  // Hide loader after a short timeout to allow the browser to paint the loaded page
+  setTimeout(() => {
+    if (!apiFetchFailed) {
+      const loader = document.getElementById('globalLoader');
+      if (loader) {
+        loader.classList.add('fade-out');
+      }
+    }
+  }, 400);
 
   // Enter key navigation in forms
   document.addEventListener('keydown', (e) => {
