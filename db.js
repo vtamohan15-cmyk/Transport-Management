@@ -7,13 +7,13 @@
    ============================================================ */
 
 const DB_KEYS = {
-  vehicles:  'erm_vehicles',
+  vehicles: 'erm_vehicles',
   customers: 'erm_customers',
-  bookings:  'erm_bookings',
-  drivers:   'erm_drivers',
-  income:    'erm_income',
-  expenses:  'erm_expenses',
-  seeded:    'erm_seeded_v10'
+  bookings: 'erm_bookings',
+  drivers: 'erm_drivers',
+  income: 'erm_income',
+  expenses: 'erm_expenses',
+  seeded: 'erm_seeded_v10'
 };
 
 const MATERIALS_LIST = [
@@ -46,20 +46,24 @@ const MATERIALS_LIST = [
 ];
 
 /* ---------- low level read / write (legacy / no-op) ---------- */
-function dbRead(key){ return []; }
-function dbWrite(key, arr){ return true; }
+function dbRead(key) { return []; }
+function dbWrite(key, arr) { return true; }
 
-function uid(prefix){
+function uid(prefix) {
   return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
-function todayISO(){
+function todayISO() {
   const d = new Date();
-  return d.toISOString().slice(0,10);
+  return d.toISOString().slice(0, 10);
 }
 
 /* ---------- generic CRUD per collection (REST API via Sync XHR with Caching) ---------- */
 let dbCache = {};
+
+const API_BASE = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+  ? (window.location.port === '3000' ? '' : window.location.protocol + '//' + window.location.hostname + ':3000')
+  : 'http://localhost:3000';
 
 function dbClearCache() {
   dbCache = {};
@@ -69,18 +73,21 @@ function dbList(key) {
   if (dbCache[key]) {
     return dbCache[key];
   }
+  const resource = key.replace('erm_', '');
   try {
-    const resource = key.replace('erm_', '');
     const xhr = new XMLHttpRequest();
-    xhr.open('GET', '/api/' + resource, false);
+    xhr.open('GET', API_BASE + '/api/' + resource, false);
     xhr.send();
     if (xhr.status === 200) {
       dbCache[key] = JSON.parse(xhr.responseText);
       return dbCache[key];
     }
+    console.error('API dbList failed', xhr.status, xhr.responseText);
+    showToast('Failed to fetch ' + resource + ' from backend (Status: ' + xhr.status + ')', true);
     return [];
   } catch (e) {
     console.error('API dbList failed', e);
+    showToast('Failed to fetch ' + resource + ' (Network Error)', true);
     return [];
   }
 }
@@ -101,74 +108,83 @@ function dbGet(key, id) {
 
 function dbInsert(key, record) {
   dbClearCache();
+  const resource = key.replace('erm_', '');
   try {
-    const resource = key.replace('erm_', '');
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/api/' + resource, false);
+    xhr.open('POST', API_BASE + '/api/' + resource, false);
     xhr.setRequestHeader('Content-Type', 'application/json');
     xhr.send(JSON.stringify(record));
     if (xhr.status === 200 || xhr.status === 201) {
       return JSON.parse(xhr.responseText);
     }
-    return record;
+    console.error('API dbInsert failed', xhr.status, xhr.responseText);
+    showToast('Failed to save ' + resource + ' (Status: ' + xhr.status + ')', true);
+    return null;
   } catch (e) {
     console.error('API dbInsert failed', e);
-    return record;
+    showToast('Failed to save ' + resource + ' (Network Error)', true);
+    return null;
   }
 }
 
 function dbUpdate(key, id, patch) {
   dbClearCache();
+  const resource = key.replace('erm_', '');
   try {
-    const resource = key.replace('erm_', '');
     const xhr = new XMLHttpRequest();
-    xhr.open('PUT', '/api/' + resource + '/' + id, false);
+    xhr.open('PUT', API_BASE + '/api/' + resource + '/' + id, false);
     xhr.setRequestHeader('Content-Type', 'application/json');
     xhr.send(JSON.stringify(patch));
     if (xhr.status === 200) {
       return JSON.parse(xhr.responseText);
     }
+    console.error('API dbUpdate failed', xhr.status, xhr.responseText);
+    showToast('Failed to update ' + resource + ' (Status: ' + xhr.status + ')', true);
     return null;
   } catch (e) {
     console.error('API dbUpdate failed', e);
+    showToast('Failed to update ' + resource + ' (Network Error)', true);
     return null;
   }
 }
 
 function dbDelete(key, id) {
   dbClearCache();
+  const resource = key.replace('erm_', '');
   try {
-    const resource = key.replace('erm_', '');
     const xhr = new XMLHttpRequest();
-    xhr.open('DELETE', '/api/' + resource + '/' + id, false);
+    xhr.open('DELETE', API_BASE + '/api/' + resource + '/' + id, false);
     xhr.send();
     if (xhr.status === 200) {
       return true;
     }
+    console.error('API dbDelete failed', xhr.status, xhr.responseText);
+    showToast('Failed to delete ' + resource + ' (Status: ' + xhr.status + ')', true);
     return false;
   } catch (e) {
     console.error('API dbDelete failed', e);
+    showToast('Failed to delete ' + resource + ' (Network Error)', true);
     return false;
   }
 }
 
 /* ---------- seed data (first run only) ---------- */
-function seedIfEmpty(){}
+function seedIfEmpty() { }
 
 /* ---------- formatting helpers ---------- */
-function formatINR(n){
+function formatINR(n) {
   const num = Number(n) || 0;
   return '₹' + num.toLocaleString('en-IN');
 }
 
-function formatDate(iso){
-  if(!iso) return '—';
+function formatDate(iso) {
+  if (!iso) return '—';
   const d = new Date(iso + 'T00:00:00');
-  if(isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+  if (isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-function escapeHtml(str){
+function escapeHtml(str) {
   const div = document.createElement('div');
   div.textContent = str == null ? '' : String(str);
   return div.innerHTML;
@@ -184,30 +200,36 @@ function formatJCBHours(val) {
 }
 
 /* ---------- lookups across collections ---------- */
-function getVehicleName(vehicleId){
+function getVehicleName(vehicleId) {
   const v = dbGet(DB_KEYS.vehicles, vehicleId);
   return v ? v.name : '—';
 }
 
-function getCustomerName(customerId){
+function getCustomerName(customerId) {
   const c = dbGet(DB_KEYS.customers, customerId);
   return c ? c.name : '—';
 }
 
-function getCustomerMobile(customerId){
+function getCustomerMobile(customerId) {
   const c = dbGet(DB_KEYS.customers, customerId);
   return c ? c.mobile : '—';
 }
 
 /* ---------- toast ---------- */
-function showToast(message){
+function showToast(message, isError = false){
   let toast = document.getElementById('globalToast');
   if(!toast){
     toast = document.createElement('div');
     toast.id = 'globalToast';
     toast.className = 'toast';
-    toast.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg><span id="globalToastMsg"></span>`;
     document.body.appendChild(toast);
+  }
+  if (isError) {
+    toast.style.background = 'var(--rust)';
+    toast.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="color:#fff;margin-right:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span id="globalToastMsg"></span>`;
+  } else {
+    toast.style.background = '';
+    toast.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg><span id="globalToastMsg"></span>`;
   }
   document.getElementById('globalToastMsg').textContent = message;
   toast.classList.add('show');
@@ -216,9 +238,9 @@ function showToast(message){
 }
 
 /* ---------- confirm dialog (replaces window.confirm with on-brand modal) ---------- */
-function confirmAction(message, onConfirm, okText = 'Delete', okColor = 'var(--rust)'){
+function confirmAction(message, onConfirm, okText = 'Delete', okColor = 'var(--rust)') {
   let overlay = document.getElementById('confirmOverlay');
-  if(!overlay){
+  if (!overlay) {
     overlay = document.createElement('div');
     overlay.id = 'confirmOverlay';
     overlay.className = 'modal-overlay';
@@ -241,7 +263,7 @@ function confirmAction(message, onConfirm, okText = 'Delete', okColor = 'var(--r
     document.body.appendChild(overlay);
   }
   overlay.querySelector('#confirmMsg').innerHTML = message;
-  
+
   const okBtn = overlay.querySelector('#confirmOkBtn');
   okBtn.textContent = okText;
   okBtn.style.background = okColor;
@@ -251,7 +273,7 @@ function confirmAction(message, onConfirm, okText = 'Delete', okColor = 'var(--r
   const close = () => overlay.classList.remove('is-open');
   overlay.querySelector('#confirmCloseBtn').onclick = close;
   overlay.querySelector('#confirmCancelBtn').onclick = close;
-  overlay.onclick = (e) => { if(e.target === overlay) close(); };
+  overlay.onclick = (e) => { if (e.target === overlay) close(); };
   okBtn.onclick = () => {
     close();
     onConfirm();
@@ -259,13 +281,13 @@ function confirmAction(message, onConfirm, okText = 'Delete', okColor = 'var(--r
 }
 
 /* ---------- sidebar mobile toggle (wired on DOM ready by each page) ---------- */
-function initSidebarToggle(){
+function initSidebarToggle() {
   const toggle = document.getElementById('menuToggle');
   const sidebar = document.querySelector('.sidebar');
-  if(!toggle || !sidebar) return;
+  if (!toggle || !sidebar) return;
 
   let backdrop = document.querySelector('.sidebar-backdrop');
-  if(!backdrop){
+  if (!backdrop) {
     backdrop = document.createElement('div');
     backdrop.className = 'sidebar-backdrop';
     document.body.appendChild(backdrop);
@@ -284,7 +306,7 @@ function initSidebarToggle(){
    page scripts loaded after this file can safely render data right away. */
 seedIfEmpty();
 
-function syncExistingCompletedBookingsToIncome() {}
+function syncExistingCompletedBookingsToIncome() { }
 
 function updateSidebarTotals() {
   const allBookings = dbList(DB_KEYS.bookings);
@@ -338,10 +360,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (form) {
           e.preventDefault();
           const elements = Array.from(form.elements).filter(el => {
-            return (el.tagName === 'INPUT' || el.tagName === 'SELECT') && 
-                   el.type !== 'hidden' && 
-                   !el.disabled && 
-                   el.offsetParent !== null;
+            return (el.tagName === 'INPUT' || el.tagName === 'SELECT') &&
+              el.type !== 'hidden' &&
+              !el.disabled &&
+              el.offsetParent !== null;
           });
           const index = elements.indexOf(target);
           if (index > -1 && index < elements.length - 1) {

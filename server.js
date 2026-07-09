@@ -14,6 +14,20 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 
+// Enable CORS and Request Logging middleware
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+  
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200);
+  }
+  next();
+});
+
 const { Pool } = pg;
 
 // Establish PostgreSQL database connection pool
@@ -31,6 +45,23 @@ pool.connect((err, client, release) => {
   }
 });
 
+function toCamel(obj) {
+  if (!obj) return obj;
+  if (Array.isArray(obj)) return obj.map(toCamel);
+  const newObj = {};
+  for (const key of Object.keys(obj)) {
+    let newKey = key;
+    if (key === 'createdat') newKey = 'createdAt';
+    else if (key === 'customerid') newKey = 'customerId';
+    else if (key === 'vehicleid') newKey = 'vehicleId';
+    else if (key === 'loadcount') newKey = 'loadCount';
+    else if (key === 'workinghours') newKey = 'workingHours';
+    else if (key === 'bookingid') newKey = 'bookingId';
+    newObj[newKey] = obj[key];
+  }
+  return newObj;
+}
+
 // Database wrapper functions that return Promises using PG Pool
 const dbRun = async (sql, params = []) => {
   return await pool.query(sql, params);
@@ -38,12 +69,12 @@ const dbRun = async (sql, params = []) => {
 
 const dbAll = async (sql, params = []) => {
   const res = await pool.query(sql, params);
-  return res.rows;
+  return toCamel(res.rows);
 };
 
 const dbGetOne = async (sql, params = []) => {
   const res = await pool.query(sql, params);
-  return res.rows[0] || null;
+  return toCamel(res.rows[0]) || null;
 };
 
 // Initialize DB schema and seed data
@@ -118,10 +149,10 @@ async function seedData() {
 
   // 1. Vehicles
   const vehicles = [
-    { id: uid('vehicles'), name: 'Tata Tipper - 1',  number: 'TN 09 AX 4521', type: 'Tipper-2', status: 'Available', createdAt: new Date().toISOString() },
-    { id: uid('vehicles'), name: 'Tata Tipper - 2',  number: 'TN 09 AX 7732', type: 'Tipper-4', status: 'Available', createdAt: new Date().toISOString() },
-    { id: uid('vehicles'), name: 'JCB 3DX',          number: 'TN 22 BJ 1190', type: 'JCB',    status: 'Available', createdAt: new Date().toISOString() },
-    { id: uid('vehicles'), name: 'JCB 3DX Backhoe',  number: 'TN 22 BJ 5564', type: 'JCB',    status: 'Booked',    createdAt: new Date().toISOString() },
+    { id: uid('vehicles'), name: 'Tata Tipper - 1', number: 'TN 09 AX 4521', type: 'Tipper-2', status: 'Available', createdAt: new Date().toISOString() },
+    { id: uid('vehicles'), name: 'Tata Tipper - 2', number: 'TN 09 AX 7732', type: 'Tipper-4', status: 'Available', createdAt: new Date().toISOString() },
+    { id: uid('vehicles'), name: 'JCB 3DX', number: 'TN 22 BJ 1190', type: 'JCB', status: 'Available', createdAt: new Date().toISOString() },
+    { id: uid('vehicles'), name: 'JCB 3DX Backhoe', number: 'TN 22 BJ 5564', type: 'JCB', status: 'Booked', createdAt: new Date().toISOString() },
     { id: uid('vehicles'), name: 'Ashok Leyland Tipper', number: 'TN 09 CK 8843', type: 'Tipper-2', status: 'Available', createdAt: new Date().toISOString() }
   ];
 
@@ -135,10 +166,10 @@ async function seedData() {
   // 2. Customers
   const customers = [
     { id: uid('customers'), name: 'Murugan Constructions', mobile: '9444112233', address: 'Velachery, Chennai', createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'R. Saravanan',          mobile: '9876501234', address: 'Tambaram, Chennai', createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Lakshmi Builders',      mobile: '9123456780', address: 'Porur, Chennai', createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Adyar Infrastructure',  mobile: '9345678901', address: 'Adyar, Chennai', createdAt: new Date().toISOString() },
-    { id: uid('customers'), name: 'Balaji Contractors',    mobile: '9456789012', address: 'Guindy, Chennai', createdAt: new Date().toISOString() }
+    { id: uid('customers'), name: 'R. Saravanan', mobile: '9876501234', address: 'Tambaram, Chennai', createdAt: new Date().toISOString() },
+    { id: uid('customers'), name: 'Lakshmi Builders', mobile: '9123456780', address: 'Porur, Chennai', createdAt: new Date().toISOString() },
+    { id: uid('customers'), name: 'Adyar Infrastructure', mobile: '9345678901', address: 'Adyar, Chennai', createdAt: new Date().toISOString() },
+    { id: uid('customers'), name: 'Balaji Contractors', mobile: '9456789012', address: 'Guindy, Chennai', createdAt: new Date().toISOString() }
   ];
 
   for (const c of customers) {
@@ -316,6 +347,24 @@ makeRoutes('bookings', ['customerId', 'vehicleId', 'date', 'location', 'material
 makeRoutes('drivers', ['name', 'mobile', 'vehicleId']);
 makeRoutes('income', ['date', 'customerId', 'vehicleId', 'amount', 'bookingId']);
 makeRoutes('expenses', ['date', 'type', 'amount']);
+
+// Debug database endpoint
+app.get('/api/debug-db', async (req, res) => {
+  try {
+    const tables = ['vehicles', 'customers', 'bookings', 'drivers', 'income', 'expenses'];
+    const result = {};
+    for (const table of tables) {
+      const rows = await dbAll(`SELECT * FROM ${table}`);
+      result[table] = {
+        count: rows.length,
+        rows: rows.slice(0, 5)
+      };
+    }
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 // Serve static frontend assets
 app.use(express.static(__dirname));

@@ -1,280 +1,320 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Drivers · Equipment Rental Management</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drivers · Equipment Rental Management</title>
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-<div class="app">
+  <div class="app">
 
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#1C1F22" stroke-width="2.2"><path d="M3 17h2l2-5h7l3 5h4M3 17v-2a2 2 0 012-2h2M14 12V7a1 1 0 00-1-1h-3a1 1 0 00-1 1v5"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
-      </div>
-      <div class="brand-text">
-        <span class="name">Surya</span>
-        <span class="sub">Transport Manager</span>
-      </div>
-    </div>
-
-    <nav class="nav">
-      <a href="index.html" class="nav-link">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-        Dashboard
-      </a>
-
-      <div class="nav-group-label">Fleet</div>
-      <a href="vehicles.html" class="nav-link">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h2l2-5h7l3 5h4M3 17v-2a2 2 0 012-2h2M14 12V7a1 1 0 00-1-1h-3a1 1 0 00-1 1v5"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
-        Vehicles
-      </a>
-      <a href="drivers.html" class="nav-link active">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/></svg>
-        Drivers
-      </a>
-
-      <div class="nav-group-label">Business</div>
-      <a href="customers.html" class="nav-link">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-        Customers
-      </a>
-      <a href="bookings.html" class="nav-link">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-        Bookings
-      </a>
-
-      <!-- Sidebar Stats Panel -->
-      <div class="sidebar-stats">
-        <a href="bookings.html?filter=paid" class="sidebar-stat-item" id="sidebarPaidItem">
-          <div class="stat-meta">
-            <span class="stat-dot paid-dot"></span>
-            Paid Amount
-          </div>
-          <div class="stat-value" id="sidebarPaidAmount">₹0</div>
-        </a>
-        <a href="bookings.html?filter=unpaid" class="sidebar-stat-item" id="sidebarUnpaidItem">
-          <div class="stat-meta">
-            <span class="stat-dot unpaid-dot"></span>
-            Unpaid Amount
-          </div>
-          <div class="stat-value" id="sidebarUnpaidAmount">₹0</div>
-        </a>
-      </div>
-
-      <div class="nav-group-label">Finance</div>
-      <a href="income.html" class="nav-link">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
-        Income
-      </a>
-      <a href="expense.html" class="nav-link">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M15 9.5a2.5 2.5 0 00-2.5-1.5h-1A2.5 2.5 0 009 10.5c0 1.4 1.1 2 2.5 2.5s2.5 1.1 2.5 2.5a2.5 2.5 0 01-2.5 2.5h-1A2.5 2.5 0 018 16M12 6v2m0 8v2"/></svg>
-        Expense
-      </a>
-    </nav>
-
-    <div class="sidebar-foot">YardOps v1.0 · Local data</div>
-  </aside>
-
-  <div class="main">
-    <header class="topbar">
-      <div style="display:flex; align-items:center; gap:14px;">
-        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
-        </button>
-        <div>
-          <span class="page-eyebrow">Fleet</span>
-          <h1>Drivers</h1>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1C1F22" stroke-width="2.2">
+            <path d="M3 17h2l2-5h7l3 5h4M3 17v-2a2 2 0 012-2h2M14 12V7a1 1 0 00-1-1h-3a1 1 0 00-1 1v5" />
+            <circle cx="7" cy="19" r="2" />
+            <circle cx="18" cy="19" r="2" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="name">Surya</span>
+          <span class="sub">Transport Manager</span>
         </div>
       </div>
-      <button class="btn btn-amber" id="openAddDriver">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-        Add Driver
-      </button>
-    </header>
 
-    <main class="content">
-      <div class="section-card">
-        <div class="section-card-body">
-          <div class="toolbar">
-            <div class="search-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-              <input type="text" id="searchInput" placeholder="Search by name or mobile number...">
+      <nav class="nav">
+        <a href="index.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9" rx="1" />
+            <rect x="14" y="3" width="7" height="5" rx="1" />
+            <rect x="14" y="12" width="7" height="9" rx="1" />
+            <rect x="3" y="16" width="7" height="5" rx="1" />
+          </svg>
+          Dashboard
+        </a>
+
+        <div class="nav-group-label">Fleet</div>
+        <a href="vehicles.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 17h2l2-5h7l3 5h4M3 17v-2a2 2 0 012-2h2M14 12V7a1 1 0 00-1-1h-3a1 1 0 00-1 1v5" />
+            <circle cx="7" cy="19" r="2" />
+            <circle cx="18" cy="19" r="2" />
+          </svg>
+          Vehicles
+        </a>
+        <a href="drivers.html" class="nav-link active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21v-1a8 8 0 0116 0v1" />
+          </svg>
+          Drivers
+        </a>
+
+        <div class="nav-group-label">Business</div>
+        <a href="customers.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+          </svg>
+          Customers
+        </a>
+        <a href="bookings.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+          Bookings
+        </a>
+
+        <!-- Sidebar Stats Panel -->
+        <div class="sidebar-stats">
+          <a href="bookings.html?filter=paid" class="sidebar-stat-item" id="sidebarPaidItem">
+            <div class="stat-meta">
+              <span class="stat-dot paid-dot"></span>
+              Paid Amount
             </div>
-            <span class="cell-muted" id="resultCount"></span>
-          </div>
+            <div class="stat-value" id="sidebarPaidAmount">₹0</div>
+          </a>
+          <a href="bookings.html?filter=unpaid" class="sidebar-stat-item" id="sidebarUnpaidItem">
+            <div class="stat-meta">
+              <span class="stat-dot unpaid-dot"></span>
+              Unpaid Amount
+            </div>
+            <div class="stat-value" id="sidebarUnpaidAmount">₹0</div>
+          </a>
+        </div>
 
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Driver Name</th>
-                  <th>Mobile Number</th>
-                  <th>Assigned Vehicle</th>
-                  <th style="width:90px;"></th>
-                </tr>
-              </thead>
-              <tbody id="driverBody"></tbody>
-            </table>
+        <div class="nav-group-label">Finance</div>
+        <a href="income.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+          </svg>
+          Income
+        </a>
+        <a href="expense.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <path
+              d="M15 9.5a2.5 2.5 0 00-2.5-1.5h-1A2.5 2.5 0 009 10.5c0 1.4 1.1 2 2.5 2.5s2.5 1.1 2.5 2.5a2.5 2.5 0 01-2.5 2.5h-1A2.5 2.5 0 018 16M12 6v2m0 8v2" />
+          </svg>
+          Expense
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">YardOps v1.0 · Local data</div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12h18M3 6h18M3 18h18" />
+            </svg>
+          </button>
+          <div>
+            <span class="page-eyebrow">Fleet</span>
+            <h1>Drivers</h1>
           </div>
         </div>
-      </div>
-    </main>
-  </div>
-</div>
+        <button class="btn btn-amber" id="openAddDriver">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Add Driver
+        </button>
+      </header>
 
-<!-- ===================== ADD / EDIT MODAL ===================== -->
-<div class="modal-overlay" id="driverModal">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="driverModalTitle">
-    <div class="modal-head">
-      <h3 id="driverModalTitle">Add Driver</h3>
-      <button type="button" class="modal-close" id="closeDriverModal" aria-label="Close">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M18 6L6 18M6 6l12 12"/></svg>
-      </button>
+      <main class="content">
+        <div class="section-card">
+          <div class="section-card-body">
+            <div class="toolbar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="M21 21l-4.35-4.35" />
+                </svg>
+                <input type="text" id="searchInput" placeholder="Search by name or mobile number...">
+              </div>
+              <span class="cell-muted" id="resultCount"></span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Driver Name</th>
+                    <th>Mobile Number</th>
+                    <th>Assigned Vehicle</th>
+                    <th style="width:90px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="driverBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
     </div>
-    <form id="driverForm">
-      <div class="modal-body">
-        <input type="hidden" id="driverId">
-
-        <div class="field" id="fieldName">
-          <label for="dName">Driver Name <span class="req">*</span></label>
-          <input type="text" id="dName" placeholder="e.g. Kumar" autocomplete="off">
-          <div class="field-error">Please enter the driver name.</div>
-        </div>
-
-        <div class="field" id="fieldMobile">
-          <label for="dMobile">Mobile Number <span class="req">*</span></label>
-          <input type="tel" id="dMobile" placeholder="e.g. 9876543210" autocomplete="off" maxlength="10">
-          <div class="field-error">Please enter a valid 10-digit mobile number.</div>
-        </div>
-
-        <div class="field" id="fieldVehicle">
-          <label for="dVehicle">Assigned Vehicle</label>
-          <select id="dVehicle">
-            <option value="">Not assigned</option>
-          </select>
-          <div class="field-hint">Optional — assign a vehicle to this driver.</div>
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-outline" id="cancelDriverBtn">Cancel</button>
-        <button type="submit" class="btn btn-amber">Save Driver</button>
-      </div>
-    </form>
   </div>
-</div>
 
-<script src="db.js"></script>
-<script>
-let editingId = null;
-let searchTerm = '';
+  <!-- ===================== ADD / EDIT MODAL ===================== -->
+  <div class="modal-overlay" id="driverModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="driverModalTitle">
+      <div class="modal-head">
+        <h3 id="driverModalTitle">Add Driver</h3>
+        <button type="button" class="modal-close" id="closeDriverModal" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="driverForm">
+        <div class="modal-body">
+          <input type="hidden" id="driverId">
 
-const modal      = document.getElementById('driverModal');
-const form       = document.getElementById('driverForm');
-const modalTitle = document.getElementById('driverModalTitle');
+          <div class="field" id="fieldName">
+            <label for="dName">Driver Name <span class="req">*</span></label>
+            <input type="text" id="dName" placeholder="e.g. Kumar" autocomplete="off">
+            <div class="field-error">Please enter the driver name.</div>
+          </div>
 
-function populateVehicleDropdown(currentVehicleId){
-  const vehicles = dbList(DB_KEYS.vehicles);
-  const select = document.getElementById('dVehicle');
-  select.innerHTML = '<option value="">Not assigned</option>' +
-    vehicles.map(v => `<option value="${v.id}">${escapeHtml(v.name)} — ${escapeHtml(v.number)}</option>`).join('');
-  select.value = currentVehicleId || '';
-}
+          <div class="field" id="fieldMobile">
+            <label for="dMobile">Mobile Number <span class="req">*</span></label>
+            <input type="tel" id="dMobile" placeholder="e.g. 9876543210" autocomplete="off" maxlength="10">
+            <div class="field-error">Please enter a valid 10-digit mobile number.</div>
+          </div>
 
-function openModal(driver){
-  editingId = driver ? driver.id : null;
-  modalTitle.textContent = driver ? 'Edit Driver' : 'Add Driver';
-  populateVehicleDropdown(driver ? driver.vehicleId : '');
+          <div class="field" id="fieldVehicle">
+            <label for="dVehicle">Assigned Vehicle</label>
+            <select id="dVehicle">
+              <option value="">Not assigned</option>
+            </select>
+            <div class="field-hint">Optional — assign a vehicle to this driver.</div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" id="cancelDriverBtn">Cancel</button>
+          <button type="submit" class="btn btn-amber">Save Driver</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-  const nameInput = document.getElementById('dName');
-  const mobileInput = document.getElementById('dMobile');
+  <script src="db.js?v=1.1"></script>
+  <script>
+    let editingId = null;
+    let searchTerm = '';
 
-  nameInput.value = driver ? driver.name : '';
-  nameInput.placeholder = driver ? driver.name : 'e.g. Kumar';
+    const modal = document.getElementById('driverModal');
+    const form = document.getElementById('driverForm');
+    const modalTitle = document.getElementById('driverModalTitle');
 
-  mobileInput.value = driver ? driver.mobile : '';
-  mobileInput.placeholder = driver ? driver.mobile : 'e.g. 9876543210';
+    function populateVehicleDropdown(currentVehicleId) {
+      const vehicles = dbList(DB_KEYS.vehicles);
+      const select = document.getElementById('dVehicle');
+      select.innerHTML = '<option value="">Not assigned</option>' +
+        vehicles.map(v => `<option value="${v.id}">${escapeHtml(v.name)} — ${escapeHtml(v.number)}</option>`).join('');
+      select.value = currentVehicleId || '';
+    }
 
-  ['fieldName','fieldMobile'].forEach(id => document.getElementById(id).classList.remove('has-error'));
-  modal.classList.add('is-open');
-  nameInput.focus();
-}
+    function openModal(driver) {
+      editingId = driver ? driver.id : null;
+      modalTitle.textContent = driver ? 'Edit Driver' : 'Add Driver';
+      populateVehicleDropdown(driver ? driver.vehicleId : '');
 
-function closeModal(){
-  modal.classList.remove('is-open');
-  editingId = null;
-  form.reset();
-}
+      const nameInput = document.getElementById('dName');
+      const mobileInput = document.getElementById('dMobile');
 
-document.getElementById('openAddDriver').addEventListener('click', () => openModal(null));
-document.getElementById('closeDriverModal').addEventListener('click', closeModal);
-document.getElementById('cancelDriverBtn').addEventListener('click', closeModal);
-modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+      nameInput.value = driver ? driver.name : '';
+      nameInput.placeholder = driver ? driver.name : 'e.g. Kumar';
 
-document.getElementById('dMobile').addEventListener('input', (e) => {
-  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
-});
+      mobileInput.value = driver ? driver.mobile : '';
+      mobileInput.placeholder = driver ? driver.mobile : 'e.g. 9876543210';
 
-form.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const name = document.getElementById('dName').value.trim();
-  const mobile = document.getElementById('dMobile').value.trim();
-  const vehicleId = document.getElementById('dVehicle').value;
+      ['fieldName', 'fieldMobile'].forEach(id => document.getElementById(id).classList.remove('has-error'));
+      modal.classList.add('is-open');
+      nameInput.focus();
+    }
 
-  let hasError = false;
-  if(!name){ document.getElementById('fieldName').classList.add('has-error'); hasError = true; }
-  else{ document.getElementById('fieldName').classList.remove('has-error'); }
-  if(!mobile || mobile.length !== 10){ document.getElementById('fieldMobile').classList.add('has-error'); hasError = true; }
-  else{ document.getElementById('fieldMobile').classList.remove('has-error'); }
-  if(hasError) return;
+    function closeModal() {
+      modal.classList.remove('is-open');
+      editingId = null;
+      form.reset();
+    }
 
-  if(editingId){
-    dbUpdate(DB_KEYS.drivers, editingId, { name, mobile, vehicleId });
-    showToast('Driver updated successfully');
-  }else{
-    dbInsert(DB_KEYS.drivers, { name, mobile, vehicleId });
-    showToast('Driver added successfully');
-  }
-  closeModal();
-  renderDrivers();
-});
+    document.getElementById('openAddDriver').addEventListener('click', () => openModal(null));
+    document.getElementById('closeDriverModal').addEventListener('click', closeModal);
+    document.getElementById('cancelDriverBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
-function deleteDriver(id, name){
-  confirmAction(`Delete driver <strong>${escapeHtml(name)}</strong>? This cannot be undone.`, () => {
-    dbDelete(DB_KEYS.drivers, id);
-    showToast('Driver deleted');
-    renderDrivers();
-  });
-}
+    document.getElementById('dMobile').addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+    });
 
-function renderDrivers(){
-  let drivers = dbList(DB_KEYS.drivers);
-  if(searchTerm){
-    const t = searchTerm.toLowerCase();
-    drivers = drivers.filter(d =>
-      d.name.toLowerCase().includes(t) ||
-      (d.mobile || '').includes(t)
-    );
-  }
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('dName').value.trim();
+      const mobile = document.getElementById('dMobile').value.trim();
+      const vehicleId = document.getElementById('dVehicle').value;
 
-  document.getElementById('resultCount').textContent = `${drivers.length} driver${drivers.length === 1 ? '' : 's'}`;
+      let hasError = false;
+      if (!name) { document.getElementById('fieldName').classList.add('has-error'); hasError = true; }
+      else { document.getElementById('fieldName').classList.remove('has-error'); }
+      if (!mobile || mobile.length !== 10) { document.getElementById('fieldMobile').classList.add('has-error'); hasError = true; }
+      else { document.getElementById('fieldMobile').classList.remove('has-error'); }
+      if (hasError) return;
 
-  const tbody = document.getElementById('driverBody');
-  if(drivers.length === 0){
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="4">
+      if (editingId) {
+        dbUpdate(DB_KEYS.drivers, editingId, { name, mobile, vehicleId });
+        showToast('Driver updated successfully');
+      } else {
+        dbInsert(DB_KEYS.drivers, { name, mobile, vehicleId });
+        showToast('Driver added successfully');
+      }
+      closeModal();
+      renderDrivers();
+    });
+
+    function deleteDriver(id, name) {
+      confirmAction(`Delete driver <strong>${escapeHtml(name)}</strong>? This cannot be undone.`, () => {
+        dbDelete(DB_KEYS.drivers, id);
+        showToast('Driver deleted');
+        renderDrivers();
+      });
+    }
+
+    function renderDrivers() {
+      let drivers = dbList(DB_KEYS.drivers);
+      if (searchTerm) {
+        const t = searchTerm.toLowerCase();
+        drivers = drivers.filter(d =>
+          d.name.toLowerCase().includes(t) ||
+          (d.mobile || '').includes(t)
+        );
+      }
+
+      document.getElementById('resultCount').textContent = `${drivers.length} driver${drivers.length === 1 ? '' : 's'}`;
+
+      const tbody = document.getElementById('driverBody');
+      if (drivers.length === 0) {
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="4">
       <div class="empty-state">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/></svg>
         <div class="empty-title">${searchTerm ? 'No drivers match your search' : 'No drivers yet'}</div>
         <div>${searchTerm ? 'Try a different name or number.' : 'Add your first driver and assign a vehicle.'}</div>
       </div>
     </td></tr>`;
-    return;
-  }
+        return;
+      }
 
-  tbody.innerHTML = drivers.map(d => `
+      tbody.innerHTML = drivers.map(d => `
     <tr>
       <td class="cell-strong">${escapeHtml(d.name)}</td>
       <td>${escapeHtml(d.mobile)}</td>
@@ -291,23 +331,24 @@ function renderDrivers(){
       </td>
     </tr>
   `).join('');
-}
+    }
 
-function editDriverRow(id){
-  const d = dbGet(DB_KEYS.drivers, id);
-  if(d) openModal(d);
-}
-function deleteDriverRow(id){
-  const d = dbGet(DB_KEYS.drivers, id);
-  if(d) deleteDriver(id, d.name);
-}
+    function editDriverRow(id) {
+      const d = dbGet(DB_KEYS.drivers, id);
+      if (d) openModal(d);
+    }
+    function deleteDriverRow(id) {
+      const d = dbGet(DB_KEYS.drivers, id);
+      if (d) deleteDriver(id, d.name);
+    }
 
-document.getElementById('searchInput').addEventListener('input', (e) => {
-  searchTerm = e.target.value.trim();
-  renderDrivers();
-});
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchTerm = e.target.value.trim();
+      renderDrivers();
+    });
 
-renderDrivers();
-</script>
+    renderDrivers();
+  </script>
 </body>
+
 </html>

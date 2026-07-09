@@ -101,7 +101,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10" />
             <path
-              d="M15 9.5a2.5 2.5 0 00-2.5-1.5h-1A2.5 2.5 0 009 10.5c0 1.4 1.1 2 2.5s2.5 1.1 2.5 2.5a2.5 2.5 0 01-2.5 2.5h-1A2.5 2.5 0 018 16M12 6v2m0 8v2" />
+              d="M15 9.5a2.5 2.5 0 00-2.5-1.5h-1A2.5 2.5 0 009 10.5c0 1.4 1.1 2 2.5 2.5s2.5 1.1 2.5 2.5a2.5 2.5 0 01-2.5 2.5h-1A2.5 2.5 0 018 16M12 6v2m0 8v2" />
           </svg>
           Expense
         </a>
@@ -169,16 +169,22 @@
             <div class="toolbar">
               <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; flex-grow:1;">
                 <div class="search-box" style="flex-grow:1; max-width:400px;">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
-                  <input type="text" id="searchInput" placeholder="Search by customer, vehicle, material, or location...">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="M21 21l-4.35-4.35" />
+                  </svg>
+                  <input type="text" id="searchInput"
+                    placeholder="Search by customer, vehicle, material, or location...">
                 </div>
                 <div class="filter-box">
-                  <select id="vehicleFilter" style="padding:8px 12px; font-size:13px; border-radius:5px; border:1px solid var(--line); background:var(--bg-card); color:var(--text); min-width:160px; outline:none; cursor:pointer;">
+                  <select id="vehicleFilter"
+                    style="padding:8px 12px; font-size:13px; border-radius:5px; border:1px solid var(--line); background:var(--bg-card); color:var(--text); min-width:160px; outline:none; cursor:pointer;">
                     <option value="">All Vehicles</option>
                   </select>
                 </div>
                 <div class="filter-box">
-                  <select id="monthSelector" style="padding:8px 12px; font-size:13px; border-radius:5px; border:1px solid var(--line); background:var(--bg-card); color:var(--text); min-width:140px; outline:none; cursor:pointer;">
+                  <select id="monthSelector"
+                    style="padding:8px 12px; font-size:13px; border-radius:5px; border:1px solid var(--line); background:var(--bg-card); color:var(--text); min-width:140px; outline:none; cursor:pointer;">
                     <option value="">All Months</option>
                   </select>
                 </div>
@@ -300,7 +306,7 @@
     </div>
   </div>
 
-  <script src="db.js"></script>
+  <script src="db.js?v=1.1"></script>
   <script>
     let editingId = null;
     let searchTerm = '';
@@ -736,6 +742,15 @@
       return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
     }
 
+    function populateVehicleFilter() {
+      const vehicles = dbList(DB_KEYS.vehicles);
+      const selector = document.getElementById('vehicleFilter');
+      if (selector) {
+        selector.innerHTML = '<option value="">All Vehicles</option>' +
+          vehicles.map(v => `<option value="${v.id}">${v.name} (${v.number})</option>`).join('');
+      }
+    }
+
     function populateMonthSelector() {
       const records = dbList(DB_KEYS.bookings);
       const months = new Set();
@@ -744,7 +759,7 @@
           months.add(r.date.slice(0, 7));
         }
       });
-      const sortedMonths = Array.from(months).sort((a,b) => b.localeCompare(a));
+      const sortedMonths = Array.from(months).sort((a, b) => b.localeCompare(a));
       const selector = document.getElementById('monthSelector');
       if (selector) {
         selector.innerHTML = '<option value="">All Months</option>' +
