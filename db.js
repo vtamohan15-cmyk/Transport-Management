@@ -62,8 +62,8 @@ function todayISO() {
 let dbCache = {};
 
 const API_BASE = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
-  ? (window.location.port === '3000' ? '' : window.location.protocol + '//' + window.location.hostname + ':3000')
-  : 'http://localhost:3000';
+  ? ''
+  : 'https://transport-management-xjtw.onrender.com';
 
 function dbClearCache() {
   dbCache = {};
