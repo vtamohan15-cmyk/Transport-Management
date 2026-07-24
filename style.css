@@ -1,7 +1,7 @@
 /* ============================================================
    EQUIPMENT RENTAL MANAGEMENT SYSTEM
    Design language: construction yard / earthmoving equipment
-   Stencil-condensed headers, hazard-amber accent, charcoal base
+   Stencil-condensed headers, mauve accent, charcoal base
    ============================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
@@ -10,9 +10,9 @@
   --charcoal:        #1C1F22;
   --charcoal-light:  #262A2E;
   --charcoal-border: #33383D;
-  --amber:           #E8A23D;
-  --amber-dark:      #C8842A;
-  --amber-tint:      #FBF0DD;
+  --amber:           #9d4edd;
+  --amber-dark:      #7b2cbf;
+  --amber-tint:      #f3e8ff;
   --offwhite:        #F7F5F0;
   --paper:           #FFFFFF;
   --slate:           #445163;
