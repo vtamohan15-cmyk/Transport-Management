@@ -115,6 +115,13 @@ select:focus-visible, textarea:focus-visible{
   flex: 1;
   padding: 14px 10px;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.logout-btn{
+  margin-top: auto;
+  color: var(--rust) !important;
 }
 
 .nav-link{
