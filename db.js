@@ -13,6 +13,7 @@ const DB_KEYS = {
   drivers: 'erm_drivers',
   income: 'erm_income',
   expenses: 'erm_expenses',
+  adminUsers: 'erm_admin_users',
   seeded: 'erm_seeded_v10'
 };
 
@@ -61,12 +62,10 @@ function todayISO() {
 /* ---------- generic CRUD per collection (REST API via Sync XHR with Caching) ---------- */
 let dbCache = {};
 
-const API_BASE = (
-  window.location.port === '3000' ||
-  window.location.hostname.includes('onrender.com')
-)
+const isLocalEnv = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:';
+const API_BASE = window.location.port === '3000'
   ? ''
-  : 'https://transport-management-xjtw.onrender.com';
+  : (isLocalEnv ? 'http://localhost:3000' : 'https://transport-management-xjtw.onrender.com');
 
 let apiFetchFailed = false;
 
@@ -77,7 +76,7 @@ function showGlobalLoaderError(message) {
   const text = document.getElementById('globalLoaderText');
   const errorDiv = document.getElementById('globalLoaderError');
   const errorMsg = document.getElementById('globalLoaderErrorMsg');
-  
+
   if (loader && errorDiv) {
     if (spinner) spinner.style.display = 'none';
     if (text) text.style.display = 'none';
@@ -89,7 +88,7 @@ function showGlobalLoaderError(message) {
 
 function initLoader() {
   if (document.getElementById('globalLoader')) return;
-  
+
   const style = document.createElement('style');
   style.textContent = `
     .global-loader-overlay {
@@ -191,6 +190,65 @@ function dbClearCache() {
   dbCache = {};
 }
 
+function getOfflineDefaults(resource) {
+  if (resource === 'admin_users') {
+    return [
+      { id: 'admin_users_1', name: 'Surya Admin', username: 'admin', password: 'admin123', mobile: '9876543210', email: 'admin@suryatransport.com', role: 'Super Admin', status: 'Active' },
+      { id: 'admin_users_2', name: 'Office Manager', username: 'manager', password: 'manager123', mobile: '9444112233', email: 'manager@suryatransport.com', role: 'Manager', status: 'Active' }
+    ];
+  }
+  if (resource === 'vehicles') {
+    return [
+      { id: 'veh_101', name: 'JCB 3DX Super', number: 'TN 38 AB 1234', type: 'JCB', status: 'Available' },
+      { id: 'veh_102', name: 'Tata Tipper 10 Wheel', number: 'TN 38 CD 5678', type: 'Tipper', status: 'On Trip' },
+      { id: 'veh_103', name: 'Mahindra Tractor 575', number: 'TN 38 EF 9012', type: 'Tractor', status: 'Available' },
+      { id: 'veh_104', name: 'Hitachi EX 200', number: 'TN 38 GH 3456', type: 'Hitachi', status: 'Maintenance' },
+      { id: 'veh_105', name: 'Ashok Leyland Tipper', number: 'TN 38 IJ 7890', type: 'Tipper', status: 'Available' }
+    ];
+  }
+  if (resource === 'customers') {
+    return [
+      { id: 'cust_101', name: 'Murugan Builders & Co', mobile: '9842211223', address: 'Saravanampatti, Coimbatore' },
+      { id: 'cust_102', name: 'Kumar Constructions', mobile: '9789012345', address: 'Avinashi Road, Tiruppur' },
+      { id: 'cust_103', name: 'Sri Lakshmi Brick Works', mobile: '9443322110', address: 'Thudiyalur, Coimbatore' },
+      { id: 'cust_104', name: 'Selvam Earth Movers', mobile: '9626011122', address: 'Palladam Road, Tiruppur' }
+    ];
+  }
+  if (resource === 'bookings') {
+    const today = typeof todayISO === 'function' ? todayISO() : new Date().toISOString().slice(0, 10);
+    return [
+      { id: 'book_101', customerId: 'cust_101', vehicleId: 'veh_101', date: today, location: 'Saravanampatti IT Park Site', material: 'குண்டு கல்', loadCount: 5, workingHours: 6.5, amount: 12500, status: 'Completed' },
+      { id: 'book_102', customerId: 'cust_102', vehicleId: 'veh_102', date: today, location: 'Avinashi Highway Project', material: '1/2 ஜல்லி', loadCount: 3, workingHours: 4, amount: 8000, status: 'In Progress' },
+      { id: 'book_103', customerId: 'cust_103', vehicleId: 'veh_103', date: today, location: 'Thudiyalur Housing Layout', material: 'M sand', loadCount: 4, workingHours: 5, amount: 9500, status: 'Completed' },
+      { id: 'book_104', customerId: 'cust_104', vehicleId: 'veh_105', date: today, location: 'Palladam Industrial Area', material: 'டஸ்ட்', loadCount: 2, workingHours: 3, amount: 6000, status: 'Pending' }
+    ];
+  }
+  if (resource === 'drivers') {
+    return [
+      { id: 'driv_101', name: 'Senthil Kumar', mobile: '9626011122', vehicleId: 'veh_101' },
+      { id: 'driv_102', name: 'Prakash Raj', mobile: '9443322110', vehicleId: 'veh_102' },
+      { id: 'driv_103', name: 'Muthu Vel', mobile: '9842233445', vehicleId: 'veh_103' },
+      { id: 'driv_104', name: 'Karthik Raja', mobile: '9789055667', vehicleId: 'veh_105' }
+    ];
+  }
+  if (resource === 'income') {
+    const today = typeof todayISO === 'function' ? todayISO() : new Date().toISOString().slice(0, 10);
+    return [
+      { id: 'inc_101', date: today, customerId: 'cust_101', vehicleId: 'veh_101', amount: 12500, bookingId: 'book_101' },
+      { id: 'inc_102', date: today, customerId: 'cust_103', vehicleId: 'veh_103', amount: 9500, bookingId: 'book_103' }
+    ];
+  }
+  if (resource === 'expenses') {
+    const today = typeof todayISO === 'function' ? todayISO() : new Date().toISOString().slice(0, 10);
+    return [
+      { id: 'exp_101', date: today, type: 'Diesel / Fuel', amount: 4500 },
+      { id: 'exp_102', date: today, type: 'Maintenance & Service', amount: 1800 },
+      { id: 'exp_103', date: today, type: 'Driver Beta / Salary', amount: 1200 }
+    ];
+  }
+  return [];
+}
+
 function dbList(key) {
   if (dbCache[key]) {
     return dbCache[key];
@@ -202,17 +260,29 @@ function dbList(key) {
     xhr.send();
     if (xhr.status === 200) {
       dbCache[key] = JSON.parse(xhr.responseText);
+      localStorage.setItem(key, xhr.responseText);
+      const loader = document.getElementById('globalLoader');
+      if (loader) loader.style.display = 'none';
       return dbCache[key];
     }
-    console.error('API dbList failed', xhr.status, xhr.responseText);
-    showToast('Failed to fetch ' + resource + ' from backend (Status: ' + xhr.status + ')', true);
-    showGlobalLoaderError('Failed to fetch ' + resource + ' (Status: ' + xhr.status + ')');
-    return [];
+    throw new Error('Status ' + xhr.status);
   } catch (e) {
-    console.error('API dbList failed', e);
-    showToast('Failed to fetch ' + resource + ' (Network Error)', true);
-    showGlobalLoaderError('Failed to fetch ' + resource + ' (Network Error)');
-    return [];
+    console.warn('API dbList failed for ' + resource + ', using fallback/localStorage.', e);
+    const localData = localStorage.getItem(key);
+    if (localData) {
+      dbCache[key] = JSON.parse(localData);
+      const loader = document.getElementById('globalLoader');
+      if (loader) loader.style.display = 'none';
+      return dbCache[key];
+    }
+    const defaults = getOfflineDefaults(resource);
+    dbCache[key] = defaults;
+    if (defaults.length > 0) {
+      localStorage.setItem(key, JSON.stringify(defaults));
+      const loader = document.getElementById('globalLoader');
+      if (loader) loader.style.display = 'none';
+    }
+    return defaults;
   }
 }
 
@@ -239,15 +309,22 @@ function dbInsert(key, record) {
     xhr.setRequestHeader('Content-Type', 'application/json');
     xhr.send(JSON.stringify(record));
     if (xhr.status === 200 || xhr.status === 201) {
-      return JSON.parse(xhr.responseText);
+      const res = JSON.parse(xhr.responseText);
+      const list = dbList(key);
+      if (!list.find(r => r.id === res.id)) {
+        list.push(res);
+        localStorage.setItem(key, JSON.stringify(list));
+      }
+      return res;
     }
-    console.error('API dbInsert failed', xhr.status, xhr.responseText);
-    showToast('Failed to save ' + resource + ' (Status: ' + xhr.status + ')', true);
-    return null;
+    throw new Error('Status ' + xhr.status);
   } catch (e) {
-    console.error('API dbInsert failed', e);
-    showToast('Failed to save ' + resource + ' (Network Error)', true);
-    return null;
+    console.warn('API dbInsert failed for ' + resource + ', using fallback/localStorage.', e);
+    const list = dbList(key);
+    list.push(record);
+    localStorage.setItem(key, JSON.stringify(list));
+    dbCache[key] = list;
+    return record;
   }
 }
 
@@ -260,15 +337,19 @@ function dbUpdate(key, id, patch) {
     xhr.setRequestHeader('Content-Type', 'application/json');
     xhr.send(JSON.stringify(patch));
     if (xhr.status === 200) {
-      return JSON.parse(xhr.responseText);
+      const res = JSON.parse(xhr.responseText);
+      const list = dbList(key).map(r => r.id === id ? res : r);
+      localStorage.setItem(key, JSON.stringify(list));
+      dbCache[key] = list;
+      return res;
     }
-    console.error('API dbUpdate failed', xhr.status, xhr.responseText);
-    showToast('Failed to update ' + resource + ' (Status: ' + xhr.status + ')', true);
-    return null;
+    throw new Error('Status ' + xhr.status);
   } catch (e) {
-    console.error('API dbUpdate failed', e);
-    showToast('Failed to update ' + resource + ' (Network Error)', true);
-    return null;
+    console.warn('API dbUpdate failed for ' + resource + ', using fallback/localStorage.', e);
+    const list = dbList(key).map(r => r.id === id ? { ...r, ...patch } : r);
+    localStorage.setItem(key, JSON.stringify(list));
+    dbCache[key] = list;
+    return { id, ...patch };
   }
 }
 
@@ -280,15 +361,18 @@ function dbDelete(key, id) {
     xhr.open('DELETE', API_BASE + '/api/' + resource + '/' + id, false);
     xhr.send();
     if (xhr.status === 200) {
+      const list = dbList(key).filter(r => r.id !== id);
+      localStorage.setItem(key, JSON.stringify(list));
+      dbCache[key] = list;
       return true;
     }
-    console.error('API dbDelete failed', xhr.status, xhr.responseText);
-    showToast('Failed to delete ' + resource + ' (Status: ' + xhr.status + ')', true);
-    return false;
+    throw new Error('Status ' + xhr.status);
   } catch (e) {
-    console.error('API dbDelete failed', e);
-    showToast('Failed to delete ' + resource + ' (Network Error)', true);
-    return false;
+    console.warn('API dbDelete failed for ' + resource + ', using fallback/localStorage.', e);
+    const list = dbList(key).filter(r => r.id !== id);
+    localStorage.setItem(key, JSON.stringify(list));
+    dbCache[key] = list;
+    return true;
   }
 }
 
@@ -340,9 +424,9 @@ function getCustomerMobile(customerId) {
 }
 
 /* ---------- toast ---------- */
-function showToast(message, isError = false){
+function showToast(message, isError = false) {
   let toast = document.getElementById('globalToast');
-  if(!toast){
+  if (!toast) {
     toast = document.createElement('div');
     toast.id = 'globalToast';
     toast.className = 'toast';
@@ -519,4 +603,284 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+/* ============================================================
+   ADMIN USERS MANAGEMENT MODAL & CRUD
+   ============================================================ */
+function initAdminUsersModalDOM() {
+  let overlay = document.getElementById('adminUsersOverlay');
+  if (overlay) return overlay;
+  overlay = document.createElement('div');
+  overlay.id = 'adminUsersOverlay';
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="modal" style="max-width: 600px;" role="dialog" aria-modal="true">
+      <div class="modal-head" style="background: var(--charcoal); color: #fff; border-bottom: 2px solid var(--amber);">
+        <div style="display:flex; align-items:center; gap: 10px;">
+          <div style="width:36px; height:36px; border-radius:8px; background:var(--amber); display:flex; align-items:center; justify-content:center; color:var(--charcoal); font-weight:700;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="20" height="20">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+            </svg>
+          </div>
+          <div>
+            <h3 style="color:#fff; margin:0; font-size:18px;">Admin Users Management</h3>
+            <div style="font-size:12px; color:var(--slate-soft); font-family:var(--body);">Manage system administrators and access roles</div>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="closeAdminUsersBtn" aria-label="Close" style="color:#fff;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="padding: 22px;">
+        <div id="adminUsersListView">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+            <div style="font-weight:600; font-size:14px; color:var(--charcoal);">Active Administrators</div>
+          </div>
+          <div id="adminUsersListContainer" style="display:flex; flex-direction:column; gap:10px; max-height:380px; overflow-y:auto;"></div>
+        </div>
+      </div>
+      <div class="modal-foot" style="background:var(--offwhite); justify-content:space-between; align-items:center;">
+        <span style="font-size:12px; color:var(--slate-soft);">Surya Transport Access Control v1.0</span>
+        <button type="button" class="btn btn-outline" style="padding:7px 16px; font-size:13px;" onclick="closeAdminUsersModal()">Close</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  const closeBtn = overlay.querySelector('#closeAdminUsersBtn');
+  if (closeBtn) closeBtn.onclick = closeAdminUsersModal;
+  overlay.onclick = (e) => { if (e.target === overlay) closeAdminUsersModal(); };
+  return overlay;
+}
+
+function renderAdminUsersList() {
+  const container = document.getElementById('adminUsersListContainer');
+  if (!container) return;
+
+  dbClearCache();
+  let users = dbList(DB_KEYS.adminUsers);
+  if (!users || users.length === 0) {
+    users = [
+      { id: 'admin_users_1', name: 'Surya Admin', username: 'admin', password: 'admin123', mobile: '9876543210', email: 'admin@suryatransport.com', role: 'Super Admin', status: 'Active' },
+      { id: 'admin_users_2', name: 'Office Manager', username: 'manager', password: 'manager123', mobile: '9444112233', email: 'manager@suryatransport.com', role: 'Manager', status: 'Active' }
+    ];
+  }
+
+  container.innerHTML = users.map(u => {
+    const isSuper = u.role === 'Super Admin';
+    const initials = (u.name || 'AU').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+    const roleBadgeColor = isSuper ? 'background: rgba(157, 78, 221, 0.15); color: #7b2cbf; border: 1px solid rgba(157, 78, 221, 0.3);' : 'background: rgba(68, 81, 99, 0.1); color: #445163; border: 1px solid rgba(68, 81, 99, 0.2);';
+    const statusDot = u.status === 'Active' ? '#10B981' : '#EF4444';
+
+    return `
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:var(--paper); border:1px solid var(--line); border-radius:8px; box-shadow:0 2px 4px rgba(0,0,0,0.02); transition:transform 0.15s, border-color 0.15s;" onmouseover="this.style.borderColor='var(--amber)'" onmouseout="this.style.borderColor='var(--line)'">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:38px; height:38px; border-radius:50%; background:var(--charcoal); color:#fff; font-family:var(--display); font-size:14px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${escapeHtml(initials)}</div>
+          <div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-weight:700; font-size:14px; color:var(--charcoal);">${escapeHtml(u.name)}</span>
+              <span style="font-size:11px; padding:2px 8px; border-radius:12px; font-weight:600; ${roleBadgeColor}">${escapeHtml(u.role || 'Manager')}</span>
+            </div>
+            <div style="font-size:12px; color:var(--slate-soft); display:flex; align-items:center; gap:6px; margin-top:2px;">
+              <span>@${escapeHtml(u.username)}</span>
+              <span>·</span>
+              <span style="display:inline-flex; align-items:center; gap:4px; color:var(--slate); font-weight:500;">
+                <span style="width:7px; height:7px; border-radius:50%; background:${statusDot}; display:inline-block;"></span>
+                ${escapeHtml(u.status || 'Active')}
+              </span>
+            </div>
+            ${(u.mobile || u.email) ? `
+              <div style="font-size:11px; color:var(--slate-soft); margin-top:3px; display:flex; gap:10px;">
+                ${u.mobile ? `<span>📱 ${escapeHtml(u.mobile)}</span>` : ''}
+                ${u.email ? `<span>✉️ ${escapeHtml(u.email)}</span>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+        <div>
+          <button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:12px; color:var(--rust); border-color:rgba(239,68,68,0.3); display:flex; align-items:center; gap:5px; font-weight:600; cursor:pointer;" onclick="deleteAdminUser('${u.id}', '${escapeHtml((u.name||u.username||'Admin').replace(/'/g, "\\'"))}')" title="Remove Admin">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+            Remove
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openAdminUsersModal(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const overlay = initAdminUsersModalDOM();
+  hideAddAdminUserForm();
+  renderAdminUsersList();
+  overlay.classList.add('is-open');
+}
+
+function closeAdminUsersModal() {
+  const overlay = document.getElementById('adminUsersOverlay');
+  if (overlay) overlay.classList.remove('is-open');
+}
+
+function showAddAdminUserForm() {
+  const list = document.getElementById('adminUsersListView');
+  const form = document.getElementById('adminUsersFormView');
+  if (list && form) {
+    list.style.display = 'none';
+    form.style.display = 'block';
+    const userInput = document.getElementById('adminNewUsername');
+    if (userInput) { userInput.value = ''; userInput.focus(); }
+    const passInput = document.getElementById('adminNewPassword');
+    if (passInput) passInput.value = '';
+    const mobInput = document.getElementById('adminNewMobile');
+    if (mobInput) mobInput.value = '';
+    const emailInput = document.getElementById('adminNewEmail');
+    if (emailInput) emailInput.value = '';
+  }
+}
+
+function hideAddAdminUserForm() {
+  const list = document.getElementById('adminUsersListView');
+  const form = document.getElementById('adminUsersFormView');
+  if (list && form) {
+    list.style.display = 'block';
+    form.style.display = 'none';
+  }
+}
+
+function saveNewAdminUser(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const username = document.getElementById('adminNewUsername').value.trim();
+  const password = document.getElementById('adminNewPassword') ? document.getElementById('adminNewPassword').value.trim() : '';
+  const mobile = document.getElementById('adminNewMobile') ? document.getElementById('adminNewMobile').value.trim() : '';
+  const email = document.getElementById('adminNewEmail') ? document.getElementById('adminNewEmail').value.trim() : '';
+  const role = document.getElementById('adminNewRole').value;
+  const status = document.getElementById('adminNewStatus').value;
+
+  if (!username || !password || !mobile || !email) {
+    showToast('Please fill in all required fields (Username, Password, Mobile, Email)', true);
+    return;
+  }
+
+  const phoneRegex = /^[0-9]{10}$/;
+  if (!phoneRegex.test(mobile)) {
+    showToast('Please enter a valid 10-digit mobile number (e.g., 9876543210)', true);
+    const mobEl = document.getElementById('adminNewMobile');
+    if (mobEl) mobEl.focus();
+    return;
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    showToast('Please enter a valid email address (e.g., ramesh@suryatransport.com)', true);
+    const emEl = document.getElementById('adminNewEmail');
+    if (emEl) emEl.focus();
+    return;
+  }
+
+  dbClearCache();
+  const existingUsers = dbList(DB_KEYS.adminUsers) || [];
+  const duplicate = existingUsers.find(u => 
+    (u.username && u.username.toLowerCase() === username.toLowerCase()) ||
+    (u.email && u.email.toLowerCase() === email.toLowerCase())
+  );
+  if (duplicate) {
+    showToast('An administrator with this Username or Email already exists!', true);
+    return;
+  }
+
+  const newRecord = {
+    id: uid('admin_users'),
+    name: username,
+    username: username,
+    password: password,
+    mobile: mobile,
+    email: email,
+    role: role,
+    status: status,
+    createdAt: new Date().toISOString()
+  };
+
+  const res = dbInsert(DB_KEYS.adminUsers, newRecord);
+  if (res) {
+    showToast('Admin User added successfully!');
+    hideAddAdminUserForm();
+    renderAdminUsersList();
+  } else {
+    showToast('Failed to add admin user. Please check server connection.', true);
+  }
+}
+
+function deleteAdminUser(id, name) {
+  confirmAction(`Are you sure you want to remove administrator <strong>${name}</strong>?`, () => {
+    dbDelete(DB_KEYS.adminUsers, id);
+    showToast(`Removed administrator ${name}`);
+    renderAdminUsersList();
+  });
+}
+
+window.openAdminUsersModal = openAdminUsersModal;
+window.closeAdminUsersModal = closeAdminUsersModal;
+window.showAddAdminUserForm = showAddAdminUserForm;
+window.hideAddAdminUserForm = hideAddAdminUserForm;
+window.saveNewAdminUser = saveNewAdminUser;
+window.deleteAdminUser = deleteAdminUser;
+
+function handleAdminLogout(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  if (confirm('Are you sure you want to log out of Admin Dashboard?')) {
+    localStorage.removeItem('erm_current_user');
+    if (typeof showToast === 'function') showToast('Logged out successfully');
+    window.location.href = 'login.html';
+  }
+}
+window.handleAdminLogout = handleAdminLogout;
+
+function initUserSession() {
+  const isAuthPage = window.location.pathname.endsWith('login.html') || window.location.pathname.endsWith('signup.html');
+  const userStr = localStorage.getItem('erm_current_user');
+  let currentUser = null;
+  if (userStr) {
+    try { currentUser = JSON.parse(userStr); } catch(e){}
+  }
+
+  if (isAuthPage) {
+    if (currentUser && currentUser.username) {
+      if (typeof showToast === 'function') showToast('Already logged in as ' + (currentUser.name || currentUser.username) + '. Redirecting to dashboard...');
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 350);
+    }
+  } else {
+    if (!currentUser) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    const logoutBtns = document.querySelectorAll('.logout-btn, a[href*="login.html"]');
+    logoutBtns.forEach(btn => {
+      if (!btn.closest('.login-container') && !btn.closest('.signup-container')) {
+        btn.onclick = handleAdminLogout;
+      }
+    });
+  }
+
+  const logoBoxes = document.querySelectorAll('.brand-mark, .brand-mark-login, .brand-mark-signup');
+  logoBoxes.forEach(box => {
+    if (box && box.querySelector('svg')) {
+      const isLarge = box.classList.contains('brand-mark-login') || box.classList.contains('brand-mark-signup');
+      const fontSize = isLarge ? '26px' : '20px';
+      box.title = 'VTA Transport System';
+      box.innerHTML = `<span style="font-family: 'Outfit', var(--display), sans-serif; font-size: ${fontSize}; font-weight: 800; color: #0F1318; letter-spacing: 1px;">VTA</span>`;
+    }
+  });
+}
+
+if (document.body) {
+  initUserSession();
+} else {
+  document.addEventListener('DOMContentLoaded', initUserSession);
+}
+
 

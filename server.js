@@ -139,11 +139,48 @@ async function initDb() {
     createdAt TEXT NOT NULL
   )`);
 
+  await dbRun(`CREATE TABLE IF NOT EXISTS admin_users (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    username TEXT NOT NULL,
+    password TEXT,
+    mobile TEXT,
+    email TEXT,
+    role TEXT NOT NULL,
+    status TEXT NOT NULL,
+    createdAt TEXT NOT NULL
+  )`);
+
+  try { await dbRun(`ALTER TABLE admin_users ADD COLUMN password TEXT`); } catch(e) {}
+  try { await dbRun(`ALTER TABLE admin_users ADD COLUMN mobile TEXT`); } catch(e) {}
+  try { await dbRun(`ALTER TABLE admin_users ADD COLUMN email TEXT`); } catch(e) {}
+
   // Check if DB is empty to run seed data
   const vehicleCount = await dbGetOne('SELECT COUNT(*) as count FROM vehicles');
   if (vehicleCount && Number(vehicleCount.count) === 0) {
     console.log('Database empty. Seeding initial data...');
     await seedData();
+  } else {
+    // Ensure admin_users table has initial admins if empty
+    try {
+      const adminCount = await dbGetOne('SELECT COUNT(*) as count FROM admin_users');
+      if (adminCount && Number(adminCount.count) === 0) {
+        console.log('Admin users empty. Seeding default admin accounts...');
+        const uid = (prefix) => prefix + '_' + Math.random().toString(36).slice(2, 11);
+        const initialAdmins = [
+          { id: uid('admin_users'), name: 'Surya Admin', username: 'admin', password: 'admin123', mobile: '9876543210', email: 'admin@suryatransport.com', role: 'Super Admin', status: 'Active', createdAt: new Date().toISOString() },
+          { id: uid('admin_users'), name: 'Office Manager', username: 'manager', password: 'manager123', mobile: '9444112233', email: 'manager@suryatransport.com', role: 'Manager', status: 'Active', createdAt: new Date().toISOString() }
+        ];
+        for (const u of initialAdmins) {
+          await dbRun(
+            'INSERT INTO admin_users (id, name, username, password, mobile, email, role, status, createdAt) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
+            [u.id, u.name, u.username, u.password || '', u.mobile || '', u.email || '', u.role, u.status, u.createdAt]
+          );
+        }
+      }
+    } catch (e) {
+      console.error('Error seeding admin_users:', e.message);
+    }
   }
 }
 
@@ -263,6 +300,19 @@ async function seedData() {
     );
   }
 
+  // 5. Admin Users
+  const adminUsers = [
+    { id: uid('admin_users'), name: 'Surya Admin', username: 'admin', password: 'admin123', mobile: '9876543210', email: 'admin@suryatransport.com', role: 'Super Admin', status: 'Active', createdAt: new Date().toISOString() },
+    { id: uid('admin_users'), name: 'Office Manager', username: 'manager', password: 'manager123', mobile: '9444112233', email: 'manager@suryatransport.com', role: 'Manager', status: 'Active', createdAt: new Date().toISOString() }
+  ];
+
+  for (const u of adminUsers) {
+    await dbRun(
+      'INSERT INTO admin_users (id, name, username, password, mobile, email, role, status, createdAt) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
+      [u.id, u.name, u.username, u.password || '', u.mobile || '', u.email || '', u.role, u.status, u.createdAt]
+    );
+  }
+
   console.log('Seeding completed successfully.');
 }
 
@@ -350,11 +400,12 @@ makeRoutes('bookings', ['customerId', 'vehicleId', 'date', 'location', 'material
 makeRoutes('drivers', ['name', 'mobile', 'vehicleId']);
 makeRoutes('income', ['date', 'customerId', 'vehicleId', 'amount', 'bookingId']);
 makeRoutes('expenses', ['date', 'type', 'amount']);
+makeRoutes('admin_users', ['name', 'username', 'password', 'mobile', 'email', 'role', 'status']);
 
 // Debug database endpoint
 app.get('/api/debug-db', async (req, res) => {
   try {
-    const tables = ['vehicles', 'customers', 'bookings', 'drivers', 'income', 'expenses'];
+    const tables = ['vehicles', 'customers', 'bookings', 'drivers', 'income', 'expenses', 'admin_users'];
     const result = {};
     for (const table of tables) {
       const rows = await dbAll(`SELECT * FROM ${table}`);

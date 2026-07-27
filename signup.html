@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up / Register · Equipment Rental Management</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: var(--offwhite);
+      padding: 20px 0;
+    }
+
+    .signup-container {
+      background: var(--paper);
+      padding: 36px 40px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+      width: 100%;
+      max-width: 480px;
+      border: 1px solid var(--line);
+    }
+
+    .signup-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .brand-mark-signup {
+      width: 48px;
+      height: 48px;
+      background: var(--amber);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      transform: rotate(-3deg);
+      color: var(--charcoal);
+    }
+
+    .brand-mark-signup svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .signup-title {
+      font-family: var(--display);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--charcoal);
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .signup-subtitle {
+      color: var(--slate-soft);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--slate);
+      font-size: 13px;
+    }
+
+    .form-group label span.req {
+      color: var(--rust);
+      font-weight: 700;
+      margin-left: 2px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-family: var(--body);
+      font-size: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fff;
+      box-sizing: border-box;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .btn-signup {
+      width: 100%;
+      padding: 12px;
+      background: var(--charcoal);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-family: var(--display);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 10px;
+    }
+
+    .btn-signup:hover {
+      background: var(--charcoal-light);
+    }
+
+    .btn-signup:active {
+      transform: scale(0.99);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 22px 0 16px;
+    }
+
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .divider-text {
+      padding: 0 12px;
+      font-size: 11px;
+      color: var(--slate-soft);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .login-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px;
+      background: #F3F4F6;
+      color: var(--charcoal);
+      border: 1px solid #D1D5DB;
+      border-radius: 4px;
+      font-family: var(--display);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+      box-sizing: border-box;
+    }
+
+    .login-link:hover {
+      background: #E5E7EB;
+      border-color: #9CA3AF;
+    }
+
+    @media (max-width: 520px) {
+      .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .signup-container {
+        padding: 24px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="signup-container">
+    <div class="signup-header">
+      <div class="brand-mark-signup" title="VTA Transport System">
+        <span style="font-family: var(--display); font-size: 26px; font-weight: 800; color: #1C1F22; letter-spacing: 1.5px;">VTA</span>
+      </div>
+      <h1 class="signup-title">Surya Transport</h1>
+      <div class="signup-subtitle">Register New Administrator Account</div>
+    </div>
+
+    <form id="signupForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="username">Username <span class="req">*</span></label>
+          <input type="text" id="username" name="username" placeholder="e.g. ramesh" required autofocus>
+        </div>
+        <div class="form-group">
+          <label for="password">Password <span class="req">*</span></label>
+          <input type="password" id="password" name="password" placeholder="Create password" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="mobile">Mobile No <span class="req">*</span></label>
+          <input type="tel" id="mobile" name="mobile" placeholder="e.g. 9876543210" maxlength="10" pattern="[0-9]{10}"
+            title="Please enter exactly 10 digits" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
+            required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address <span class="req">*</span></label>
+          <input type="email" id="email" name="email" placeholder="e.g. ramesh@suryatransport.com" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="role">Admin Role <span class="req">*</span></label>
+          <select id="role" name="role">
+            <option value="Super Admin" selected>Super Admin</option>
+            <option value="Manager">Manager</option>
+            <option value="Viewer">Viewer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="status">Status <span class="req">*</span></label>
+          <select id="status" name="status">
+            <option value="Active" selected>Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-signup">Create Admin Account</button>
+    </form>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-text">Already Registered?</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <a href="login.html" class="login-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+        <path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3" />
+      </svg>
+      Login to Dashboard
+    </a>
+  </div>
+
+  <script src="db.js"></script>
+  <script>
+    document.getElementById('signupForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const mobile = document.getElementById('mobile').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const role = document.getElementById('role').value;
+      const status = document.getElementById('status').value;
+
+      if (!username || !password || !mobile || !email) {
+        if (typeof showToast === 'function') {
+          showToast('Please fill in all required fields', true);
+        } else {
+          alert('Please fill in all required fields');
+        }
+        return;
+      }
+
+      const phoneRegex = /^[0-9]{10}$/;
+      if (!phoneRegex.test(mobile)) {
+        if (typeof showToast === 'function') {
+          showToast('Please enter a valid 10-digit mobile number (e.g., 9876543210)', true);
+        } else {
+          alert('Please enter a valid 10-digit mobile number (e.g., 9876543210)');
+        }
+        document.getElementById('mobile').focus();
+        return;
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        if (typeof showToast === 'function') {
+          showToast('Please enter a valid email address (e.g., ramesh@suryatransport.com)', true);
+        } else {
+          alert('Please enter a valid email address (e.g., ramesh@suryatransport.com)');
+        }
+        document.getElementById('email').focus();
+        return;
+      }
+
+      if (typeof dbList === 'function' && typeof DB_KEYS !== 'undefined') {
+        if (typeof dbClearCache === 'function') dbClearCache();
+        const existingUsers = dbList(DB_KEYS.adminUsers) || [];
+        const duplicate = existingUsers.find(u => 
+          (u.username && u.username.toLowerCase() === username.toLowerCase()) ||
+          (u.email && u.email.toLowerCase() === email.toLowerCase())
+        );
+        if (duplicate) {
+          if (typeof showToast === 'function') {
+            showToast('An administrator with this Username or Email already exists!', true);
+          } else {
+            alert('An administrator with this Username or Email already exists!');
+          }
+          return;
+        }
+      }
+
+      const newAdmin = {
+        id: typeof uid === 'function' ? uid('admin_users') : 'admin_users_' + Math.random().toString(36).slice(2, 11),
+        name: username,
+        username: username,
+        password: password,
+        mobile: mobile,
+        email: email,
+        role: role,
+        status: status || 'Active',
+        createdAt: new Date().toISOString()
+      };
+
+      if (typeof dbInsert === 'function' && typeof DB_KEYS !== 'undefined') {
+        dbInsert(DB_KEYS.adminUsers, newAdmin);
+        localStorage.setItem('erm_current_user', JSON.stringify(newAdmin));
+        if (typeof showToast === 'function') {
+          showToast('Account created successfully! Redirecting...');
+        }
+      } else {
+        try {
+          const xhr = new XMLHttpRequest();
+          xhr.open('POST', '/api/admin_users', false);
+          xhr.setRequestHeader('Content-Type', 'application/json');
+          xhr.send(JSON.stringify(newAdmin));
+          localStorage.setItem('erm_current_user', JSON.stringify(newAdmin));
+        } catch (err) {
+          console.error('Error saving user:', err);
+        }
+      }
+
+      const btn = document.querySelector('.btn-signup');
+      if (btn) {
+        btn.textContent = 'Account Created! Logging in...';
+        btn.style.background = '#10B981';
+        btn.disabled = true;
+      }
+
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1000);
+    });
+  </script>
+</body>
+
+</html>

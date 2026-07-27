@@ -63,3 +63,17 @@ model Expense {
   amount    Float
   createdAt String
 }
+
+model AdminUser {
+  id        String   @id @default(cuid())
+  name      String
+  username  String
+  password  String?
+  mobile    String?
+  email     String?
+  role      String
+  status    String
+  createdAt String
+
+  @@map("admin_users")
+}
